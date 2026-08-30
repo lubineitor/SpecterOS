@@ -1,114 +1,580 @@
 # SpecterOS
-SpecterOS es una máquina virtual que incorpora varias herramientas de Inteligencia (OSINT).
 
-![SpecterOS_v1](https://github.com/user-attachments/assets/2a8418bf-5275-4be2-b6a3-cb2b69206f3a)
+> Entorno Linux basado en Ubuntu orientado a investigaciones OSINT, recopilación de información y análisis de fuentes abiertas.
 
+**SpecterOS** es un entorno virtualizado basado en **Ubuntu 22.04.5 LTS** diseñado para centralizar herramientas, recursos y utilidades utilizadas durante investigaciones de **Open Source Intelligence (OSINT)**.
 
-# **SpecterOS**
+El proyecto combina un entorno Linux preconfigurado con herramientas OSINT, recursos web especializados y un **launcher interactivo desarrollado en Bash** que organiza y facilita el acceso a las diferentes utilidades disponibles.
 
-SpecterOS v.1 es una distribución basada en Linux Ubuntu 22.04.05. Esta '.ova' tiene integradas distintas herramientas para investigaciones de recopilación de información en fuentes abiertas (OSINT) sobre personas.
+Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centrarlo en la investigación, el análisis y el aprendizaje.
 
-![SpecterOS_Escritorio](https://github.com/user-attachments/assets/55adcd39-2034-4021-8253-ee7749e08900)
+---
+
+## Vista general
+
+![Escritorio de SpecterOS](images/escritorio.png)
+
+---
+
+## Contenido
+
+- [Objetivo](#objetivo)
+- [Características](#características)
+- [SpecterOS Launcher](#specteros-launcher)
+- [Herramientas incluidas](#herramientas-incluidas)
+- [Recursos web](#recursos-web)
+- [Navegadores](#navegadores)
+- [Aplicaciones adicionales](#aplicaciones-adicionales)
+- [Uso del launcher](#uso-del-launcher)
+- [Descarga e instalación](#descarga-e-instalación)
+- [Casos de uso](#casos-de-uso)
+- [Tecnologías](#tecnologías)
+- [Arquitectura del proyecto](#arquitectura-del-proyecto)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Uso responsable](#uso-responsable)
+- [Herramientas de terceros](#herramientas-de-terceros)
+- [Autor](#autor)
+
+---
+
+## Objetivo
+
+Durante una investigación OSINT es habitual utilizar múltiples herramientas, buscadores, servicios web y utilidades procedentes de diferentes fuentes.
+
+**SpecterOS busca reducir esa fragmentación proporcionando un entorno centralizado y preparado para investigar.**
+
+El proyecto está orientado principalmente a tareas relacionadas con:
+
+- Investigación de dominios y subdominios
+- Recopilación de información pública
+- Investigación de direcciones IP
+- Análisis de infraestructura
+- Investigación de nombres de usuario
+- Investigación de direcciones de correo electrónico
+- Análisis de metadatos
+- Crawling de sitios web
+- Investigación de redes sociales
+- Análisis de archivos multimedia
+- Automatización de tareas OSINT
+
+SpecterOS está concebido principalmente como un **entorno de aprendizaje, laboratorio e investigación**.
+
+---
+
+## Características
+
+- Basado en **Ubuntu 22.04.5 LTS**
+- Distribuido como máquina virtual `.ova`
+- Entorno preparado para investigaciones OSINT
+- Herramientas CLI organizadas por categorías
+- Recursos web y marcadores especializados
+- Firefox y Tor Browser
+- Herramientas para dominios, usuarios, correos, metadatos e infraestructura
+- Launcher interactivo desarrollado en **Bash**
+- Guías rápidas integradas para las herramientas
+- Ejemplos y parámetros habituales desde el propio launcher
+- Entorno preparado para aprendizaje y laboratorio
+
+---
+
+## SpecterOS Launcher
+
+Uno de los principales componentes del proyecto es el **launcher interactivo de SpecterOS**, desarrollado en **Bash**.
+
+El launcher centraliza el acceso a las principales herramientas disponibles en el entorno y las organiza según su finalidad.
+
+![Launcher de SpecterOS](images/launcher.png)
+
+Actualmente permite acceder a **17 herramientas principales**:
+
+```text
+SpecterOS
+│
+├── Correos / Dominios / Subdominios
+│   ├── theHarvester
+│   ├── Sublist3r
+│   ├── Amass
+│   ├── Nmap
+│   ├── DNSRecon
+│   └── Dmitry
+│
+├── Usuarios / Perfiles
+│   ├── Sherlock
+│   ├── Maigret
+│   ├── Holehe
+│   └── Instaloader
+│
+├── Rastreo Web / Crawling / Automatización
+│   ├── WebScrape
+│   ├── Photon
+│   └── SpiderFoot
+│
+├── Documentos / Metadatos / Multimedia
+│   ├── Metagoofil
+│   ├── ExifTool
+│   └── MediaInfo
+│
+└── Infraestructura / IP
+    └── Metabigor
+```
+
+El launcher no se limita a iniciar herramientas.
+
+Para cada utilidad proporciona información como:
+
+- Propósito de la herramienta
+- Ejemplos básicos
+- Opciones habituales
+- Contexto recomendado de uso
+
+De esta forma, SpecterOS puede utilizarse tanto como **entorno de investigación** como herramienta de **aprendizaje práctico de OSINT**.
+
+---
+
+## Herramientas incluidas
+
+SpecterOS incorpora actualmente **17 herramientas principales** accesibles desde el launcher.
+
+### Dominios, subdominios e infraestructura
+
+| Herramienta | Función |
+|---|---|
+| **theHarvester** | Recopilación de correos, hosts, direcciones IP y subdominios utilizando fuentes públicas |
+| **Sublist3r** | Enumeración de subdominios utilizando múltiples fuentes |
+| **Amass** | Descubrimiento de activos, subdominios y análisis de superficies externas |
+| **Nmap** | Análisis de hosts, puertos y servicios de red |
+| **DNSRecon** | Enumeración y análisis de información DNS |
+| **Dmitry** | Recopilación de información pública sobre dominios y direcciones IP |
+
+### Usuarios y perfiles
+
+| Herramienta | Función |
+|---|---|
+| **Sherlock** | Búsqueda de nombres de usuario en múltiples plataformas |
+| **Maigret** | Investigación de nombres de usuario y generación de informes |
+| **Holehe** | Comprobación de presencia de direcciones de correo en diferentes servicios |
+| **Instaloader** | Recopilación de información pública disponible en Instagram |
+
+### Rastreo web y automatización
+
+| Herramienta | Función |
+|---|---|
+| **WebScrape** | Extracción de contenido y datos disponibles en sitios web |
+| **Photon** | Crawling y recopilación de URLs, endpoints y archivos |
+| **SpiderFoot** | Automatización de procesos de recopilación y correlación OSINT |
+
+### Documentos y metadatos
+
+| Herramienta | Función |
+|---|---|
+| **Metagoofil** | Localización de documentos públicos y análisis de sus metadatos |
+| **ExifTool** | Lectura y análisis de metadatos de múltiples formatos de archivo |
+| **MediaInfo** | Obtención de información técnica y metadatos de archivos multimedia |
+
+### Infraestructura e IP
+
+| Herramienta | Función |
+|---|---|
+| **Metabigor** | Investigación de información relacionada con IP, ASN, dominios e infraestructura |
+
+### Ejemplo de uso
+
+![Ejemplo de herramienta ejecutándose en SpecterOS](images/ejemploHerramienta.png)
+
+> La captura debe realizarse utilizando información pública, datos ficticios, sistemas propios o entornos de laboratorio autorizados.
+
+---
+
+## Recursos web
+
+Además de las herramientas instaladas, SpecterOS incorpora una colección organizada de recursos web utilizados durante investigaciones OSINT.
+
+Los recursos se encuentran agrupados por diferentes categorías.
+
+### Recursos organizados en Firefox
+
+![Recursos OSINT en Firefox](images/firefox.png)
+
+### Correo electrónico
+
+Entre otros:
+
+- Email Header Analyzer
+- Have I Been Pwned
+- Hunter
+- LeakCheck
+- Verify Email Addresses
+- VoilaNorbert
+
+### Dominios y páginas web
+
+Entre otros:
+
+- CentralOps
+- DNSlytics
+- DomainTools WHOIS
+- ICANN Lookup
+- Intelligence X
+- Internet Archive
+- Netcraft
+- Robtex
+- urlscan.io
+- URLVoid
+- ViewDNS
+- ZoomEye
+
+### Geolocalización
+
+Recursos relacionados con:
+
+- Geolocalización
+- Análisis solar
+- Seguimiento de vuelos
+- Información relacionada con direcciones IP
+
+### Direcciones IP
+
+Recursos para consultar información relacionada con:
+
+- Reputación
+- ASN
+- Infraestructura
+- DNS
+- Información pública de red
+
+### Multimedia
+
+Herramientas web orientadas a:
+
+- Búsqueda inversa de imágenes
+- Análisis forense de imágenes
+- Comparación de archivos
+- Extracción de metadatos
+
+### Redes sociales y nombres de usuario
+
+Recursos orientados a:
+
+- Investigación de nombres de usuario
+- Identificación de perfiles públicos
+- Análisis de presencia digital
+- Investigación de redes sociales
+
+### Teléfonos
+
+Recursos destinados a consultar información pública relacionada con:
+
+- Numeración
+- Operadores
+- Directorios
+- Información asociada a números telefónicos
+
+---
 
 ## Navegadores
 
-Dispone de **2 navegadores distintos (Firefox y Tor)** con sus respectivos marcadores y extensiones web categorizados:
+SpecterOS incorpora dos navegadores principales.
 
-- **Correo:**
-  
-	- Email Header Analyzer, Have I Been Pwned, Hunter, LeakCheck, Verify Email Addresses, VoilaNorbert.
-   
-- **Dominio / Páginas Web:**
+### Mozilla Firefox
 
-	- Centralops, Desenmascara, DNSlytics, DomainTools Whois, ExpandURL, ICANN Lookup, IntelX, Internet Archive, Netcraft, PDY my URL, Robtex, urlscan, URLVoid, ViewDNS.info, Whois Request, Who Is Hosting This?, ZoomEye.
-   
-- **Geolocalización:**
-  
-	- Canary Tokens, Flight Aware, Flightradar, IP2Location, SunCalc.
-   
-- **Identidad:**
-  
-	- Intelius, librebor.me, Pipl, Spokeo.
-   
-- **IP:**
-  
-	- AbuseIPDB, Censys Search, DNSdumpster, IPVoid, RIPE, Scamalytics.
-   
-- **Multimedia:**
-  
-	- Diff Checker, Exif Info, FaceCheck, Forensically, Imageforensic.org, TinEye Reverse Image Search, Yandex Images.
-   
-- **Navegadores:**
-  
-  	- Mozilla. 
-  	- Otros: Ahmia, Baidu, Bing, DuckDuckGo, eTools.ch, Gibiru, Qwant, Startpage, Yandex.
+Configurado con recursos y marcadores relacionados con investigación OSINT.
 
-- **Redes sociales / Usuario:**
-  
-  	- *Instagram:* Picodash, downloadGram, StoriesIG.
-  	- *Facebook:* Download Facebook videos, StalkFace.
-  	- Comment Picker, Export Comments.
-  	
-- **Teléfono:**
-  
-	- AbcTelefonos, IMEI Check, Infobel España, Numbering Plans, Páginas Blancas, Peoplecall, ¿Quién me llama?, Randommer, Sync.me, Truecaller.
+### Tor Browser
 
-- **Usuario:**
+Disponible como alternativa para determinados escenarios de navegación e investigación.
 
-  - Lullar, Namechk, UserSearch.
+---
 
- ## Herramientas
+## Aplicaciones adicionales
 
-A su vez dispone de **herrramientas de aplicación** para el investigador: 
+Además de las herramientas específicamente relacionadas con OSINT, el entorno incorpora diferentes utilidades de apoyo.
+
+Entre ellas:
 
 - Google Earth
 - KeePassX
-- Notepad++
-- Tlix
-- VLC
-- WinRAR
 - LibreOffice
+- VLC
 - Shotwell
+- Tilix
+- Utilidades para gestión y análisis de archivos
 
-![herramientas](https://github.com/user-attachments/assets/7a19c421-5ed8-42da-b9ee-ba455aea29ad)
+---
 
-Finalmente, tiene una diversidad de herramientas instaladas, las cuáles se pueden ejecutar directamente desde la línea de comandos.
-De hecho, para facilitar el uso de estas herramientas, la máquina dispone de un **script**, llamado **'OriON'** en la ruta /home/orion/Escritorio/Herramientas, para facilitar la ejecución de las mismas.
+## Uso del launcher
 
-**Para ejecutar el script:**
+El código fuente del launcher está disponible en este repositorio:
 
-```cd /Escritorio/HERRAMIENTAS```
+```text
+specter.sh
+```
 
-```./specter.sh```
+Para ejecutar el script desde un sistema compatible:
 
-Las **herramientas** son:
-- **TheHarvester**: recolecta diversa información a través de un dominio.
-- **Sublist3r**: recopila y analiza datos.
--  **Amass**: recoleccion de subdominios y mapeo de superficies de ataque.
-- **Sherlock**: busca cuentas en gran multitud de redes sociales por nombre de usuario.
-- **Instaloader**: permite descargas de cualquier dato de Instagram.
-- **Exiftool**: extrae metadatos de imágenes, archivos o documentos.
-- **Metagoofil**: extracción de metadatos de documentos públicos en linea.
-- **SpiderFoot**: recopila y analiza datos.
-- **Nmap**: escaneo de redes.
-- **DNSRecon**: descubre información sobre hosts y redes a través de consultas de DNS.
-- **Dmitry**: recopila información de fuentes públicas de dominios y direcciones IP.
-- **WebScrape**: recoge correos y números de teléfono de páginas web.
-- **Photon**: extrae URLs, subdominios y archivos de una página web y realiza búsquedas en motores de búsqueda.
-- **Metabigor**: recolección de direcciones IP y dominios.
-- **Maigret**: búsqueda de cuentas en mas de mil sitios web.
-- **Holehe**: verificación de direcciones de correo eléctronico en múltiples servicios online.
-- **MediaInfo**: extrae metadatos de archivos multimedia: audio o vídeo.
+```bash
+chmod +x specter.sh
+./specter.sh
+```
 
-# DESCARGA
+Dentro del entorno SpecterOS, el launcher se encuentra preparado para ejecutar las herramientas instaladas en la máquina virtual.
 
-**Descarga:** Para empezar a usarla, solo queda descargarla: 
+Al iniciarlo se muestra un menú similar al siguiente:
 
-**Enlace a Mega:** *(https://mega.nz/folder/J4xkgbha#B84vNANc-gzMJ_cdFD_T0g)*
+```text
+========================= SpecterOS =========================
 
-Y LISTO
+» Correos / Dominios / Subdominios
 
-- **Usuario:** specter
-- **Contraseña:** specter
+  [1]  theHarvester
+  [2]  Sublist3r
+  [3]  Amass
+  [4]  Nmap
+  [5]  DNSRecon
+  [6]  Dmitry
 
-### *Espero que la podáis disfrutar tanto como yo he disfrutado haciéndola.*
+» Usuarios / Perfiles
+
+  [7]  Sherlock
+  [8]  Maigret
+  [9]  Holehe
+  [10] Instaloader
+
+» Rastreo Web / Crawling / Automatización
+
+  [11] WebScrape
+  [12] Photon
+  [13] SpiderFoot
+
+» Documentos / Metadatos / Multimedia
+
+  [14] Metagoofil
+  [15] ExifTool
+  [16] MediaInfo
+
+» Infraestructura / IP
+
+  [17] Metabigor
+
+  [0] Salir
+```
+
+Al seleccionar una herramienta, el launcher muestra información básica relacionada con:
+
+```text
+Propósito
+    │
+    ├── Ejemplos
+    ├── Parámetros habituales
+    └── Contexto de uso
+```
+
+Esto permite consultar rápidamente cómo utilizar cada herramienta sin abandonar el entorno.
+
+---
+
+## Descarga e instalación
+
+### 1. Descargar SpecterOS
+
+La máquina virtual de SpecterOS está disponible en formato `.ova`.
+
+**[Descargar SpecterOS desde MEGA](https://mega.nz/folder/J4xkgbha#B84vNANc-gzMJ_cdFD_T0g)**
+
+### 2. Importar la máquina virtual
+
+Importa el archivo `.ova` utilizando un hipervisor compatible.
+
+Por ejemplo:
+
+- VirtualBox
+- VMware
+
+Antes de iniciar la máquina, revisa los recursos asignados según las capacidades del equipo anfitrión.
+
+### 3. Iniciar SpecterOS
+
+Las credenciales iniciales son:
+
+```text
+Usuario:    specter
+Contraseña: specter
+```
+
+> [!IMPORTANT]
+> Se recomienda cambiar la contraseña inicial si la máquina va a utilizarse fuera de un laboratorio local.
+
+---
+
+## Casos de uso
+
+SpecterOS puede utilizarse como:
+
+- Laboratorio personal de OSINT
+- Entorno de aprendizaje
+- Máquina virtual para formación en ciberseguridad
+- Plataforma centralizada de herramientas de investigación
+- Entorno de recopilación y análisis de fuentes abiertas
+- Base para experimentar con automatización de tareas OSINT
+- Laboratorio para investigación de identidades y presencia digital
+- Entorno para análisis de metadatos
+- Plataforma para investigar dominios e infraestructura
+
+---
+
+## Tecnologías
+
+El proyecto combina principalmente:
+
+```text
+Linux
+Ubuntu
+Bash
+OSINT
+Information Gathering
+Cybersecurity
+Metadata Analysis
+Web Research
+Network Reconnaissance
+```
+
+---
+
+## Arquitectura del proyecto
+
+A nivel conceptual, SpecterOS sigue el siguiente enfoque:
+
+```text
+                    SPECTEROS
+                        │
+        ┌───────────────┼───────────────┐
+        │               │               │
+        ▼               ▼               ▼
+   Navegadores      Launcher Bash    Aplicaciones
+        │               │               │
+        ▼               ▼               ▼
+ Recursos OSINT      Herramientas     Utilidades
+ y marcadores           CLI           de apoyo
+        │               │               │
+        └───────────────┼───────────────┘
+                        │
+                        ▼
+              Investigación OSINT
+```
+
+El objetivo es proporcionar un único entorno desde el que acceder a diferentes herramientas y recursos utilizados durante una investigación.
+
+---
+
+## Estructura del repositorio
+
+```text
+SpecterOS/
+│
+├── README.md
+├── specter.sh
+│
+└── docs/
+    └── images/
+        ├── escritorio.png
+        ├── launcher.png
+        ├── ejemploHerramienta.png
+        └── firefox.png
+```
+
+### `specter.sh`
+
+Launcher principal desarrollado en **Bash**.
+
+Centraliza las herramientas disponibles en SpecterOS y proporciona acceso a ejemplos, parámetros habituales e información rápida sobre su utilización.
+
+### `images/`
+
+Contiene las capturas utilizadas para documentar visualmente el funcionamiento del proyecto.
+
+---
+
+## Filosofía del proyecto
+
+SpecterOS nace con una idea sencilla:
+
+> **Reducir el tiempo dedicado a preparar el entorno para poder dedicarlo a investigar.**
+
+En lugar de instalar, localizar y organizar herramientas cada vez que se crea un laboratorio, SpecterOS proporciona una base previamente preparada.
+
+El proyecto también busca facilitar el aprendizaje mediante un launcher que combina:
+
+```text
+Herramienta
+    +
+Explicación
+    +
+Ejemplo
+    +
+Contexto
+```
+
+---
+
+## Uso responsable
+
+> [!WARNING]
+> SpecterOS ha sido desarrollado con fines educativos, de investigación y aprendizaje.
+
+Las herramientas incluidas o referenciadas en el proyecto deben utilizarse únicamente:
+
+- Sobre sistemas propios
+- Sobre información públicamente accesible
+- En entornos de laboratorio
+- En sistemas para los que se disponga de autorización expresa
+
+Algunas herramientas pueden realizar técnicas de reconocimiento activo.
+
+El usuario es responsable de:
+
+- Cumplir la legislación aplicable
+- Respetar la privacidad de terceros
+- Respetar las condiciones de servicio de las plataformas consultadas
+- Obtener autorización antes de interactuar con sistemas de terceros
+- Utilizar las herramientas de forma ética y responsable
+
+**SpecterOS no está diseñado para facilitar accesos no autorizados ni actividades ilícitas.**
+
+---
+
+## Herramientas de terceros
+
+SpecterOS integra o facilita el acceso a diferentes proyectos desarrollados por terceros.
+
+Cada herramienta mantiene:
+
+- Su propia licencia
+- Sus propios autores
+- Sus propios términos de uso
+- Su propia documentación
+
+SpecterOS actúa como un entorno de **organización, integración y acceso** a estas herramientas.
+
+Los derechos sobre cada proyecto pertenecen a sus respectivos autores.
+
+---
+
+## Autor
+
+**Rubén Teijeiro**
+
+Desarrollador Java Full Stack interesado en la intersección entre desarrollo de software, Application Security y ciberseguridad.
+
+- **GitHub:** [@lubineitor](https://github.com/lubineitor)
+- **LinkedIn:** [Rubén Teijeiro](https://www.linkedin.com/in/rubenteijeiro/)
+
+---
+
+## Sobre SpecterOS
+
+**SpecterOS** es un proyecto personal orientado al aprendizaje y la investigación práctica de **Open Source Intelligence**.
+
+```text
+OSINT · Linux · Bash · Cybersecurity · Information Gathering
+```
+
+Si el proyecto te resulta útil, puedes contribuir mediante propuestas, mejoras o documentación.
