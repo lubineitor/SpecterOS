@@ -4,6 +4,7 @@
 ![Bash](https://img.shields.io/badge/Bash-Shell-4EAA25?logo=gnubash&logoColor=white)
 ![OSINT](https://img.shields.io/badge/OSINT-Research-334155)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Security Policy](https://img.shields.io/badge/Security-Policy-blue)](SECURITY.md)
 
 > Entorno Linux basado en Ubuntu orientado a investigaciones OSINT, recopilación de información y análisis de fuentes abiertas.
 
@@ -654,6 +655,12 @@ Contexto
 SpecterOS incorpora diferentes medidas de programación defensiva
 orientadas a reducir los riesgos asociados a la ejecución de procesos
 y al tratamiento de entradas en Bash.
+
+### Comunicación de vulnerabilidades
+
+Si identificas una vulnerabilidad relacionada con SpecterOS,
+consulta la [política de seguridad](SECURITY.md) del proyecto
+para conocer el procedimiento de comunicación responsable.
 
 ### Validación de entradas
 
