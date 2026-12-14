@@ -24,26 +24,94 @@ readonly cya="\033[1;36m"
 readonly gry="\033[1;90m"
 readonly rst="\033[0m"
 
+handle_signal() {
+  local signal="$1"
+  local exit_code="$2"
+
+  printf '%b\n' "$rst" >&2
+
+  printf '%b\n' \
+    "${yellow}[!]${rst} Señal ${signal} recibida." \
+    "${cya}Finalizando ${APP_NAME}.${rst}" >&2
+
+  exit "$exit_code"
+}
+
+configure_signals() {
+  trap 'handle_signal SIGINT 130' INT
+  trap 'handle_signal SIGTERM 143' TERM
+  trap 'handle_signal SIGHUP 129' HUP
+}
+
+check_privileges() {
+  if ((EUID == 0)); then
+    printf '%b\n' \
+      "${red}[X]${rst} No se permite ejecutar ${APP_NAME} como root." \
+      "${yellow}[*]${rst} Ejecuta el launcher con un usuario sin privilegios." \
+      "${yellow}[*]${rst} No utilices sudo para iniciar SpecterOS." >&2
+
+    return 1
+  fi
+
+  return 0
+}
+
 configure_path() {
+  local remaining="${PATH:-}:"
+  local entry
+  local normalized=""
   local local_bin
+  local discarded=0
 
-  if [[ -z "${HOME:-}" || "$HOME" != /* ]]; then
-    return 0
+  # Conservar únicamente rutas absolutas y no duplicadas.
+  while [[ -n "$remaining" ]]; do
+    entry="${remaining%%:*}"
+    remaining="${remaining#*:}"
+
+    if [[ -z "$entry" || "$entry" != /* ]]; then
+      discarded=$((discarded + 1))
+      continue
+    fi
+
+    case ":${normalized}:" in
+      *":${entry}:"*)
+        ;;
+      *)
+        normalized="${normalized:+${normalized}:}${entry}"
+        ;;
+    esac
+  done
+
+  if [[ -z "$normalized" ]]; then
+    printf '%b\n' \
+      "${red}[X]${rst} No existen rutas absolutas válidas en PATH." >&2
+
+    return 1
   fi
 
-  local_bin="${HOME}/.local/bin"
+  # Incorporar las herramientas locales del usuario.
+  if [[ -n "${HOME:-}" && "$HOME" == /* ]]; then
+    local_bin="${HOME}/.local/bin"
 
-  if [[ ! -d "$local_bin" ]]; then
-    return 0
+    if [[ -d "$local_bin" && "$local_bin" != *:* ]]; then
+      case ":${normalized}:" in
+        *":${local_bin}:"*)
+          ;;
+        *)
+          normalized="${normalized}:${local_bin}"
+          ;;
+      esac
+    fi
   fi
 
-  case ":${PATH:-}:" in
-    *":${local_bin}:"*)
-      ;;
-    *)
-      export PATH="${PATH:+${PATH}:}${local_bin}"
-      ;;
-  esac
+  export PATH="$normalized"
+
+  if ((discarded > 0)); then
+    printf '%b\n' \
+      "${yellow}[!]${rst} Se han descartado ${discarded} entradas vacías o relativas de PATH." >&2
+  fi
+
+  return 0
 }
 
 need() {
@@ -52,22 +120,65 @@ need() {
   type -P "$binary" >/dev/null 2>&1
 }
 
-run_tilix() {
-  local cmd="$1"
-  local title="${2:-OSINT}"
+quote_terminal_args() {
+  local arg
+  local quoted
+  local result=''
+
+  for arg in "$@"; do
+    quoted=${arg//\'/\'\\\'\'}
+    result+="${result:+ }'${quoted}'"
+  done
+
+  printf '%s' "$result"
+}
+
+run_terminal() {
+  local title="$1"
+  local guide="$2"
+  local tilix_command
+
+local env_bin
+
+if ! env_bin=$(type -P env); then
+  printf '%b\n' \
+    "${red}[X]${rst} No se encuentra el ejecutable env." >&2
+
+  return 1
+fi
+
+if [[ "$BASH" != /* || ! -x "$BASH" ]]; then
+  printf '%b\n' \
+    "${red}[X]${rst} La ruta del ejecutable Bash no es válida." >&2
+
+  return 1
+fi
+
+local -a terminal_args=(
+  "$env_bin"
+  -u BASH_ENV
+  -u ENV
+  "$BASH"
+  -c
+  'printf "%s" "$1"; exec "$BASH" -i'
+  specteros
+  "$guide"
+)
 
   # Intentar utilizar una terminal gráfica.
   if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
 
     if command -v tilix >/dev/null 2>&1; then
+      tilix_command=$(quote_terminal_args "${terminal_args[@]}")
+
       if [[ -n "${TILIX_ID:-}" ]]; then
         if tilix --action=session-add-right \
-          -t "$title" -e bash -lc "$cmd"; then
+          -t "$title" -e "$tilix_command"; then
           return 0
         fi
       fi
 
-      if tilix -t "$title" -e bash -lc "$cmd"; then
+      if tilix -t "$title" -e "$tilix_command"; then
         return 0
       fi
 
@@ -76,7 +187,8 @@ run_tilix() {
     fi
 
     if command -v gnome-terminal >/dev/null 2>&1; then
-      if gnome-terminal --title="$title" -- bash -lc "$cmd"; then
+      if gnome-terminal --title="$title" \
+        -- "${terminal_args[@]}"; then
         return 0
       fi
 
@@ -85,20 +197,23 @@ run_tilix() {
     fi
   fi
 
-  # Comprobar que existe una terminal interactiva.
+  # Comprobar la disponibilidad de una terminal interactiva.
   if [[ ! -t 0 || ! -t 1 ]]; then
     printf '%b\n' \
       "${red}[X]${rst} No hay una terminal interactiva disponible." >&2
-    return 0
+
+    return 1
   fi
 
   # Utilizar la terminal actual como alternativa.
   printf '%b\n' \
     "${yellow}[*]${rst} Utilizando la terminal actual."
 
-  if ! bash -lc "$cmd"; then
+  if ! "${terminal_args[@]}"; then
     printf '%b\n' \
       "${red}[X]${rst} La sesión Bash ha finalizado con errores." >&2
+
+    return 1
   fi
 
   return 0
@@ -146,7 +261,6 @@ show_tool_guide() {
   local examples="$2"
   local description="$3"
   local guide
-  local cmd
 
   printf '%b\n' "${cya}${title}${rst}"
 
@@ -167,9 +281,7 @@ show_tool_guide() {
     "======================================" \
     ""
 
-  printf -v cmd 'printf "%%s" %q; exec bash -i' "$guide"
-
-  run_tilix "$cmd" "$title"
+  run_terminal "$title" "$guide"
 }
 
 tool_theharvester() {
@@ -580,15 +692,75 @@ menu() {
   fi
 }
 
+print_help() {
+  printf '%s\n' \
+    "${APP_NAME} ${APP_VERSION}" \
+    "" \
+    "Launcher interactivo de herramientas OSINT." \
+    "" \
+    "Uso:" \
+    "  ./specter.sh [opción]" \
+    "" \
+    "Opciones:" \
+    "  Sin argumentos    Iniciar el menú interactivo." \
+    "  --check           Comprobar dependencias." \
+    "  -h, --help        Mostrar esta ayuda." \
+    "  -v, --version     Mostrar la versión." \
+    "" \
+    "Códigos de salida:" \
+    "  0      Ejecución correcta." \
+    "  1      Dependencias no disponibles o error de ejecución." \
+    "  2      Argumentos incorrectos." \
+    "  129    Finalización mediante SIGHUP." \
+    "  130    Interrupción mediante SIGINT." \
+    "  143    Finalización mediante SIGTERM."
+}
+
 # ===== Punto de entrada =====
 
-configure_path
+main() {
+  if (($# > 1)); then
+    printf '%b\n' \
+      "${red}[X]${rst} Número de argumentos incorrecto." \
+      "Consulta --help para conocer las opciones disponibles." >&2
 
-if [[ "${1:-}" == "--check" ]]; then
-  check_dependencies
-  exit $?
-fi
+    return 2
+  fi
 
-while true; do
-  menu
-done
+  if (($# == 0)); then
+    check_privileges || return 1
+    configure_signals
+    configure_path || return 1
+
+    while true; do
+      menu
+    done
+  fi
+
+  case "$1" in
+    --check)
+      check_privileges || return 1
+      configure_signals
+      configure_path || return 1
+      check_dependencies
+      ;;
+
+    -h|--help)
+      print_help
+      ;;
+
+    -v|--version)
+      printf '%s %s\n' "$APP_NAME" "$APP_VERSION"
+      ;;
+
+    *)
+      printf '%b\n' \
+        "${red}[X]${rst} Argumento no reconocido." \
+        "Consulta --help para conocer las opciones disponibles." >&2
+
+      return 2
+      ;;
+  esac
+}
+
+main "$@"
