@@ -37,6 +37,7 @@ Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centr
 - [Arquitectura del proyecto](#arquitectura-del-proyecto)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Filosofía del proyecto](#filosofía-del-proyecto)
+- [Seguridad del launcher](#seguridad-del-launcher)
 - [Uso responsable](#uso-responsable)
 - [Herramientas de terceros](#herramientas-de-terceros)
 - [Autor](#autor)
@@ -88,6 +89,13 @@ SpecterOS está concebido principalmente como un **entorno de aprendizaje, labor
 - Compatibilidad prevista con sesiones gráficas X11 y Wayland.
 - Gestión de terminales mediante Tilix, GNOME Terminal y la terminal actual.
 - Validación de entradas y recuperación ante errores de selección.
+- Interfaz CLI con validación estricta de argumentos.
+- Separación entre datos e instrucciones ejecutables.
+- Normalización del PATH y eliminación de rutas relativas.
+- Protección del entorno de inicialización de los procesos Bash hijos.
+- Restricción de ejecución como root.
+- Gestión controlada de señales del sistema.
+- Códigos de salida documentados para automatización.
 
 ---
 
@@ -392,6 +400,38 @@ Después de mostrar la guía, el launcher abre Bash para que introduzcas tus pro
 
 ---
 
+### Interfaz de línea de comandos
+
+SpecterOS proporciona diferentes modalidades de ejecución:
+
+```bash
+./specter.sh
+./specter.sh --check
+./specter.sh --help
+./specter.sh --version
+```
+
+| Argumento | Descripción |
+|---|---|
+| Sin argumentos | Inicia el menú interactivo. |
+| `--check` | Comprueba las dependencias. |
+| `-h`, `--help` | Muestra la ayuda. |
+| `-v`, `--version` | Muestra la versión del launcher. |
+
+Los argumentos desconocidos y las combinaciones de múltiples
+argumentos se rechazan explícitamente.
+
+### Códigos de salida
+
+| Código | Significado |
+|---|---|
+| `0` | Ejecución correcta. |
+| `1` | Dependencias no disponibles o error de ejecución. |
+| `2` | Argumentos incorrectos. |
+| `129` | Finalización mediante SIGHUP. |
+| `130` | Interrupción mediante SIGINT. |
+| `143` | Finalización mediante SIGTERM. |
+
 ## Diagnóstico de dependencias
 
 SpecterOS incorpora un sistema de diagnóstico que permite comprobar la
@@ -606,6 +646,89 @@ Contexto
 ```
 
 ---
+
+## Seguridad del launcher
+
+SpecterOS incorpora diferentes medidas de programación defensiva
+orientadas a reducir los riesgos asociados a la ejecución de procesos
+y al tratamiento de entradas en Bash.
+
+### Validación de entradas
+
+- Validación de argumentos mediante una lista de opciones permitidas.
+- Validación de las opciones introducidas en el menú.
+- Ejecución exclusiva de funciones registradas en el catálogo.
+- Rechazo de argumentos desconocidos.
+- Ausencia de evaluación dinámica mediante `eval`.
+
+### Ejecución segura de procesos
+
+- Separación entre instrucciones ejecutables y datos.
+- Utilización de arrays de argumentos.
+- Utilización de instrucciones Bash constantes.
+- Serialización de argumentos para Tilix.
+- Tratamiento literal del contenido de las guías.
+- Gestión controlada de errores durante la apertura de terminales.
+
+### Seguridad del entorno
+
+- Eliminación de entradas vacías y relativas del PATH.
+- Eliminación de rutas duplicadas.
+- Conservación de la prioridad de las rutas existentes.
+- Incorporación controlada de `$HOME/.local/bin`.
+- Eliminación de `BASH_ENV` y `ENV` al iniciar nuevos procesos Bash
+  desde el launcher.
+- Comprobación de la ruta del intérprete Bash.
+
+### Principio de mínimo privilegio
+
+SpecterOS no necesita privilegios de root para su funcionamiento.
+
+El launcher bloquea la ejecución del menú interactivo y del
+diagnóstico de dependencias cuando detecta un EUID igual a cero.
+
+Las opciones de ayuda y versión permanecen disponibles.
+
+### Gestión de señales
+
+El launcher incorpora tratamiento explícito de las señales:
+
+- `SIGINT`
+- `SIGTERM`
+- `SIGHUP`
+
+Esto permite finalizar el proceso principal de manera controlada
+y proporcionar códigos de salida documentados.
+
+### Principios de diseño
+
+Los controles implementados se basan en:
+
+- Secure Coding.
+- Defense in Depth.
+- Principle of Least Privilege.
+- Input Validation.
+- Separation of Concerns.
+- Programación defensiva.
+
+### Alcance y limitaciones
+
+> [!IMPORTANT]
+> SpecterOS no constituye un sandbox ni un mecanismo de aislamiento
+> de procesos. Sus controles reducen determinados riesgos, pero no
+> garantizan la seguridad del sistema anfitrión ni de las herramientas
+> de terceros.
+
+La normalización del PATH no garantiza la integridad de los
+ejecutables existentes. Las sesiones interactivas conservan los
+archivos de inicialización habituales del usuario.
+
+El control de privilegios mediante EUID está orientado a sistemas
+Linux y no garantiza la detección de privilegios administrativos
+en Windows.
+
+La finalización del launcher tampoco garantiza el cierre de todas
+las terminales gráficas iniciadas de forma independiente.
 
 ## Uso responsable
 
