@@ -1,14 +1,26 @@
+<div align="center">
+
 # SpecterOS
 
-![Ubuntu 22.04 LTS](https://img.shields.io/badge/Ubuntu-22.04%20LTS-E95420?logo=ubuntu&logoColor=white)
-![Bash](https://img.shields.io/badge/Bash-Shell-4EAA25?logo=gnubash&logoColor=white)
-![OSINT](https://img.shields.io/badge/OSINT-Research-334155)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Security Policy](https://img.shields.io/badge/Security-Policy-blue)](SECURITY.md)
+**OSINT · Linux · Bash · Cybersecurity**
 
-**Español** | [English](README.en.md)
+Entorno virtualizado para investigación y aprendizaje OSINT.
 
-> Entorno Linux basado en Ubuntu orientado a investigaciones OSINT, recopilación de información y análisis de fuentes abiertas.
+![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-Shell-38761D?style=for-the-badge&logo=gnubash&logoColor=white)
+![OSINT](https://img.shields.io/badge/OSINT-Research-334155?style=for-the-badge)
+[![License](https://img.shields.io/badge/License-MIT-475569?style=for-the-badge)](LICENSE)
+[![Security](https://img.shields.io/badge/Security-Policy-1D4ED8?style=for-the-badge)](SECURITY.md)
+
+**Español** · [English](README.en.md)
+
+[Descarga](#descarga-e-instalación) ·
+[Launcher](#specteros-launcher) ·
+[Herramientas](#herramientas-incluidas) ·
+[Arquitectura](#arquitectura-del-proyecto) ·
+[Seguridad](#seguridad-del-launcher)
+
+</div>
 
 **SpecterOS** es un entorno virtualizado basado en **Ubuntu 22.04.5 LTS** diseñado para centralizar herramientas, recursos y utilidades utilizadas durante investigaciones de **Open Source Intelligence (OSINT)**.
 
@@ -25,6 +37,9 @@ Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centr
 ---
 
 ## Contenido
+
+<details>
+<summary><strong>Consultar el índice completo</strong></summary>
 
 - [Objetivo](#objetivo)
 - [Características](#características)
@@ -48,6 +63,7 @@ Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centr
 - [Autor](#autor)
 - [Sobre SpecterOS](#sobre-specteros)
 
+</details>
 ---
 
 ## Objetivo
@@ -114,36 +130,18 @@ El launcher centraliza el acceso a las principales herramientas disponibles en e
 
 Actualmente ofrece **17 entradas de herramientas**, organizadas en cinco categorías:
 
-```text
-SpecterOS
-│
-├── Correos / Dominios / Subdominios
-│   ├── theHarvester
-│   ├── Sublist3r
-│   ├── Amass
-│   ├── Nmap
-│   ├── DNSRecon
-│   └── Dmitry
-│
-├── Usuarios / Perfiles
-│   ├── Sherlock
-│   ├── Maigret
-│   ├── Holehe
-│   └── Instaloader
-│
-├── Rastreo Web / Crawling / Automatización
-│   ├── WebScrape
-│   ├── Photon
-│   └── SpiderFoot
-│
-├── Documentos / Metadatos / Multimedia
-│   ├── Metagoofil
-│   ├── ExifTool
-│   └── MediaInfo
-│
-└── Infraestructura / IP
-    └── Metabigor
-```
+### Catálogo de herramientas
+
+| Categoría | Herramientas |
+|---|:---:|
+| Correos, dominios y subdominios | 6 |
+| Usuarios y perfiles | 4 |
+| Rastreo web y automatización | 3 |
+| Documentos y metadatos | 3 |
+| Infraestructura e IP | 1 |
+| **Total** | **17** |
+
+[Consultar el catálogo de herramientas](#herramientas-incluidas)
 
 Al seleccionar una entrada, el launcher comprueba si el ejecutable está disponible en el PATH, muestra una advertencia si no lo encuentra, presenta una guía rápida y abre una sesión interactiva de Bash cuando existe una terminal adecuada. No ejecuta automáticamente los ejemplos.
 
@@ -222,6 +220,9 @@ Los recursos se encuentran agrupados por diferentes categorías.
 
 ![Recursos OSINT en Firefox](images/firefox.png)
 
+<details>
+<summary><strong>Consultar todos los recursos OSINT</strong></summary>
+
 ### Correo electrónico
 
 Entre otros:
@@ -296,6 +297,8 @@ Recursos destinados a consultar información pública relacionada con:
 - Directorios
 - Información asociada a números telefónicos
 
+</details>
+
 ---
 
 ## Navegadores
@@ -349,6 +352,9 @@ El launcher utiliza Tilix si hay una sesión gráfica compatible; si no está di
 
 Al iniciarlo se muestra un menú similar al siguiente:
 
+<details>
+<summary><strong>Ver menú completo de SpecterOS</strong></summary>
+
 ```text
 ========================= SpecterOS =========================
 
@@ -391,6 +397,8 @@ Al iniciarlo se muestra un menú similar al siguiente:
   [0] Salir
 ```
 
+</details>
+
 Al seleccionar una herramienta, el launcher muestra información básica relacionada con:
 
 ```text
@@ -402,8 +410,6 @@ Propósito
 ```
 
 Después de mostrar la guía, el launcher abre Bash cuando existe una terminal adecuada para que introduzcas tus propios comandos. Los ejemplos se muestran como texto y no se ejecutan automáticamente. Algunas operaciones pueden requerir autorización expresa o permisos adicionales.
-
----
 
 ### Interfaz de línea de comandos
 
@@ -426,7 +432,7 @@ SpecterOS proporciona diferentes modalidades de ejecución:
 Los argumentos desconocidos y las combinaciones de múltiples
 argumentos se rechazan explícitamente.
 
-### Códigos de salida
+### Códigos de salida del diagnóstico
 
 | Código | Significado |
 |---|---|
@@ -436,6 +442,8 @@ argumentos se rechazan explícitamente.
 | `129` | Finalización mediante SIGHUP. |
 | `130` | Interrupción mediante SIGINT. |
 | `143` | Finalización mediante SIGTERM. |
+
+---
 
 ## Diagnóstico de dependencias
 
@@ -509,6 +517,8 @@ Esta configuración:
 > La disponibilidad de las herramientas depende del entorno y de
 > la configuración de la máquina virtual.
 
+---
+
 ## Descarga e instalación
 
 ### 1. Descargar SpecterOS
@@ -562,19 +572,18 @@ SpecterOS puede utilizarse como:
 
 ## Tecnologías
 
-El proyecto combina principalmente:
+<div align="center">
 
-```text
-Linux
-Ubuntu
-Bash
-OSINT
-Information Gathering
-Cybersecurity
-Metadata Analysis
-Web Research
-Network Reconnaissance
-```
+![Linux](https://img.shields.io/badge/Linux-334155?style=flat-square&logo=linux&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=flat-square&logo=ubuntu&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-38761D?style=flat-square&logo=gnubash&logoColor=white)
+![OSINT](https://img.shields.io/badge/OSINT-334155?style=flat-square)
+
+**Information Gathering · Cybersecurity · Metadata Analysis**
+
+**Web Research · Network Reconnaissance**
+
+</div>
 
 ---
 
@@ -614,6 +623,16 @@ flowchart TD
     R --> I["Investigación OSINT"]
     M --> I
     UT --> I
+
+    classDef system fill:#9a3412,color:#ffffff,stroke:#9a3412
+    classDef launcher fill:#166534,color:#ffffff,stroke:#166534
+    classDef browser fill:#1e40af,color:#ffffff,stroke:#1e40af
+    classDef auxiliary fill:#475569,color:#ffffff,stroke:#475569
+
+    class OS system
+    class L launcher
+    class B browser
+    class A auxiliary
 ```
 
 ### Flujo de ejecución del launcher
@@ -663,6 +682,18 @@ flowchart TD
     GUIDE --> TERM["Preparar argumentos de terminal"]
     TERM --> SESSION["Abrir sesión Bash"]
     SESSION --> MENU
+
+    classDef start fill:#334155,color:#ffffff,stroke:#334155
+    classDef success fill:#166534,color:#ffffff,stroke:#166534
+    classDef error fill:#991b1b,color:#ffffff,stroke:#991b1b
+    classDef warning fill:#92400e,color:#ffffff,stroke:#92400e
+    classDef interactive fill:#1e40af,color:#ffffff,stroke:#1e40af
+
+    class A start
+    class END0 success
+    class ERR,END1 error
+    class WARN,MISS warning
+    class MENU,SESSION interactive
 ```
 
 ### Responsabilidades del launcher
@@ -829,6 +860,8 @@ en Windows.
 La finalización del launcher tampoco garantiza el cierre de todas
 las terminales gráficas iniciadas de forma independiente.
 
+---
+
 ## Uso responsable
 
 > [!WARNING]
@@ -885,23 +918,37 @@ mantienen sus respectivas licencias y condiciones de distribución.
 La licencia MIT del repositorio no sustituye ni modifica las licencias
 de los componentes incluidos en la máquina virtual.
 
+---
+
 ## Autor
 
-**Rubén Teijeiro**
+<div align="center">
 
-Desarrollador Java Full Stack interesado en la intersección entre desarrollo de software, Application Security y ciberseguridad.
+### Rubén Teijeiro
 
-- **GitHub:** [@lubineitor](https://github.com/lubineitor)
-- **LinkedIn:** [Rubén Teijeiro](https://www.linkedin.com/in/rubenteijeiro/)
+**Java Full Stack Developer | Application Security | Secure Coding**
+
+[![GitHub](https://img.shields.io/badge/GitHub-lubineitor-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lubineitor)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Rub%C3%A9n%20Teijeiro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rubenteijeiro/)
+
+</div>
 
 ---
 
 ## Sobre SpecterOS
 
-**SpecterOS** es un proyecto personal orientado al aprendizaje y la investigación práctica de **Open Source Intelligence**.
+**SpecterOS** es un proyecto personal orientado al aprendizaje
+y la investigación práctica de Open Source Intelligence.
 
-```text
-OSINT · Linux · Bash · Cybersecurity · Information Gathering
-```
+Si el proyecto te resulta útil, puedes contribuir mediante
+propuestas, mejoras o documentación.
 
-Si el proyecto te resulta útil, puedes contribuir mediante propuestas, mejoras o documentación.
+---
+
+<div align="center">
+
+**OSINT · LINUX · BASH · CYBERSECURITY**
+
+[Volver arriba](#specteros)
+
+</div>
