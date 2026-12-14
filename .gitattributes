@@ -22,3 +22,5 @@
 *.ico binary
 *.pdf binary
 *.ova binary
+
+LICENSE text eol=lf

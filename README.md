@@ -3,6 +3,7 @@
 ![Ubuntu 22.04 LTS](https://img.shields.io/badge/Ubuntu-22.04%20LTS-E95420?logo=ubuntu&logoColor=white)
 ![Bash](https://img.shields.io/badge/Bash-Shell-4EAA25?logo=gnubash&logoColor=white)
 ![OSINT](https://img.shields.io/badge/OSINT-Research-334155)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > Entorno Linux basado en Ubuntu orientado a investigaciones OSINT, recopilación de información y análisis de fuentes abiertas.
 
@@ -40,6 +41,7 @@ Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centr
 - [Seguridad del launcher](#seguridad-del-launcher)
 - [Uso responsable](#uso-responsable)
 - [Herramientas de terceros](#herramientas-de-terceros)
+- [Licencia](#licencia)
 - [Autor](#autor)
 - [Sobre SpecterOS](#sobre-specteros)
 
@@ -772,6 +774,19 @@ SpecterOS actúa como un entorno de **organización, integración y acceso** a e
 Los derechos sobre cada proyecto pertenecen a sus respectivos autores.
 
 ---
+
+## Licencia
+
+El código fuente original de SpecterOS se distribuye bajo la
+licencia MIT.
+
+Consulta el archivo [LICENSE](LICENSE) para obtener más información.
+
+Las herramientas, aplicaciones, recursos y componentes de terceros
+mantienen sus respectivas licencias y condiciones de distribución.
+
+La licencia MIT del repositorio no sustituye ni modifica las licencias
+de los componentes incluidos en la máquina virtual.
 
 ## Autor
 
