@@ -12,6 +12,7 @@ readonly APP_AUTHOR="Rubén Teijeiro"
 # ===== Configuración visual =====
 
 readonly BANNER_WIDTH=100
+readonly DIAGNOSTIC_OPTION=18
 
 # ===== Colores ANSI =====
 
@@ -23,8 +24,32 @@ readonly cya="\033[1;36m"
 readonly gry="\033[1;90m"
 readonly rst="\033[0m"
 
+configure_path() {
+  local local_bin
+
+  if [[ -z "${HOME:-}" || "$HOME" != /* ]]; then
+    return 0
+  fi
+
+  local_bin="${HOME}/.local/bin"
+
+  if [[ ! -d "$local_bin" ]]; then
+    return 0
+  fi
+
+  case ":${PATH:-}:" in
+    *":${local_bin}:"*)
+      ;;
+    *)
+      export PATH="${PATH:+${PATH}:}${local_bin}"
+      ;;
+  esac
+}
+
 need() {
-  command -v "$1" >/dev/null 2>&1 || { printf "%b\n" "${red}[X]${rst} Falta el binario ${yellow}$1${rst}."; return 1; }
+  local binary="$1"
+
+  type -P "$binary" >/dev/null 2>&1
 }
 
 run_tilix() {
@@ -329,6 +354,79 @@ readonly -A TOOL_HANDLERS=(
   [17]="tool_metabigor"
 )
 
+readonly -A TOOL_BINARIES=(
+  [1]="theHarvester"
+  [2]="sublist3r"
+  [3]="amass"
+  [4]="nmap"
+  [5]="dnsrecon"
+  [6]="dmitry"
+  [7]="sherlock"
+  [8]="maigret"
+  [9]="holehe"
+  [10]="instaloader"
+  [11]="scrape"
+  [12]="photon"
+  [13]="spiderfoot"
+  [14]="metagoofil"
+  [15]="exiftool"
+  [16]="mediainfo"
+  [17]="metabigor"
+)
+
+check_dependencies() {
+  local id
+  local binary
+  local installed=0
+  local missing=0
+  local total="${#TOOL_NAMES[@]}"
+
+  print_separator
+  printf '%b\n' "${cya}Diagnóstico de dependencias de ${APP_NAME}${rst}"
+  print_separator
+
+  printf 'Versión del launcher: %s\n' "$APP_VERSION"
+  printf 'Versión de Bash: %s\n' "$BASH_VERSION"
+  printf 'Sistema: %s\n\n' "$(uname -s)"
+
+  for ((id = 1; id <= total; id++)); do
+    binary="${TOOL_BINARIES[$id]}"
+
+    if need "$binary"; then
+      printf '%-18s [OK]     %s\n' \
+        "${TOOL_NAMES[$id]}" "$binary"
+
+      installed=$((installed + 1))
+    else
+      printf '%-18s %b[FALTA]%b  %s\n' \
+        "${TOOL_NAMES[$id]}" "$red" "$rst" "$binary"
+
+      missing=$((missing + 1))
+    fi
+  done
+
+  printf '\n'
+  print_separator
+
+  printf 'Total de herramientas: %d\n' "$total"
+  printf 'Disponibles:           %d\n' "$installed"
+  printf 'No localizadas:        %d\n' "$missing"
+
+  print_separator
+
+  if ((missing > 0)); then
+    printf '%b\n' \
+      "${yellow}[!]${rst} Hay herramientas no disponibles en PATH."
+
+    return 1
+  fi
+
+  printf '%b\n' \
+    "${cya}[OK]${rst} Todas las dependencias están disponibles."
+
+  return 0
+}
+
 print_tool_option() {
   local id="$1"
 
@@ -381,8 +479,17 @@ print_menu() {
     "Infraestructura / IP / OSINT de Redes" \
     17
 
+  printf '%b\n' "${mag}» Sistema / Diagnóstico${rst}"
+
+  printf '  %b[%s]%b %s\n' \
+    "$blue" \
+    "$DIAGNOSTIC_OPTION" \
+    "$rst" \
+    "Comprobar dependencias"
+
+  printf '\n'
   printf '%b\n' "${blue}[0]${rst} Salir"
-  printf '\nElige una opción [0-%s]: ' "${#TOOL_NAMES[@]}"
+  printf '\nElige una opción [0-%s]: ' "$DIAGNOSTIC_OPTION"
 }
 
 wait_for_enter() {
@@ -390,6 +497,23 @@ wait_for_enter() {
     printf '\nPulsa ENTER para continuar...'
     IFS= read -r || true
   fi
+}
+
+check_tool_dependency() {
+  local id="$1"
+  local binary="${TOOL_BINARIES[$id]}"
+  local name="${TOOL_NAMES[$id]}"
+
+  if need "$binary"; then
+    return 0
+  fi
+
+  printf '%b\n' \
+    "${yellow}[!]${rst} El ejecutable de ${name} no está disponible en PATH." \
+    "${yellow}[*]${rst} Ejecutable requerido: ${binary}" \
+    "${yellow}[*]${rst} Puedes consultar la guía de todas formas." >&2
+
+  return 1
 }
 
 dispatch_tool() {
@@ -416,6 +540,10 @@ dispatch_tool() {
     return 2
   fi
 
+  if ! check_tool_dependency "$option"; then
+    wait_for_enter
+  fi
+
   "$handler"
 }
 
@@ -435,10 +563,31 @@ menu() {
     exit 0
   fi
 
+  if [[ "$option" == "$DIAGNOSTIC_OPTION" ]]; then
+    printf '\n'
+
+    if ! check_dependencies; then
+      printf '%b\n' \
+        "${yellow}[!]${rst} El entorno presenta dependencias pendientes."
+    fi
+
+    wait_for_enter
+    return 0
+  fi
+
   if ! dispatch_tool "$option"; then
     wait_for_enter
   fi
 }
+
+# ===== Punto de entrada =====
+
+configure_path
+
+if [[ "${1:-}" == "--check" ]]; then
+  check_dependencies
+  exit $?
+fi
 
 while true; do
   menu

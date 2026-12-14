@@ -30,6 +30,7 @@ Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centr
 - [Navegadores](#navegadores)
 - [Aplicaciones adicionales](#aplicaciones-adicionales)
 - [Uso del launcher](#uso-del-launcher)
+- [Diagnóstico de dependencias](#diagnóstico-de-dependencias)
 - [Descarga e instalación](#descarga-e-instalación)
 - [Casos de uso](#casos-de-uso)
 - [Tecnologías](#tecnologías)
@@ -80,6 +81,13 @@ SpecterOS está concebido principalmente como un **entorno de aprendizaje, labor
 - Guías rápidas integradas para las herramientas
 - Ejemplos y parámetros habituales desde el propio launcher
 - Entorno preparado para aprendizaje y laboratorio
+- Diagnóstico de disponibilidad de las 17 herramientas.
+- Comprobación individual de dependencias.
+- Consulta de guías incluso cuando las herramientas no están instaladas.
+- Configuración automática de `$HOME/.local/bin` cuando está disponible.
+- Compatibilidad prevista con sesiones gráficas X11 y Wayland.
+- Gestión de terminales mediante Tilix, GNOME Terminal y la terminal actual.
+- Validación de entradas y recuperación ante errores de selección.
 
 ---
 
@@ -363,6 +371,10 @@ Al iniciarlo se muestra un menú similar al siguiente:
 
   [17] Metabigor
 
+» Sistema / Diagnóstico
+
+  [18] Comprobar dependencias
+
   [0] Salir
 ```
 
@@ -379,6 +391,77 @@ Propósito
 Después de mostrar la guía, el launcher abre Bash para que introduzcas tus propios comandos. Los ejemplos se muestran como texto y no se ejecutan automáticamente. Algunas operaciones pueden requerir autorización expresa o permisos adicionales.
 
 ---
+
+## Diagnóstico de dependencias
+
+SpecterOS incorpora un sistema de diagnóstico que permite comprobar la
+disponibilidad de los ejecutables asociados a las 17 herramientas del
+launcher sin ejecutarlas ni realizar conexiones externas.
+
+### Diagnóstico desde la línea de comandos
+
+```bash
+./specter.sh --check
+```
+
+También puede ejecutarse mediante Bash:
+
+```bash
+bash specter.sh --check
+```
+
+El diagnóstico proporciona información sobre:
+
+- Versión del launcher.
+- Versión de Bash.
+- Sistema operativo.
+- Ejecutables disponibles en el PATH.
+- Ejecutables no localizados.
+- Resumen del estado de las dependencias.
+
+### Diagnóstico desde el menú interactivo
+
+Selecciona la opción:
+
+```text
+[18] Comprobar dependencias
+```
+
+El launcher mostrará el estado de las herramientas y permitirá regresar
+al menú principal.
+
+### Códigos de salida
+
+| Código | Significado |
+|---|---|
+| `0` | Todos los ejecutables requeridos están disponibles. |
+| `1` | Uno o más ejecutables no se encuentran en el PATH. |
+
+### Comprobación individual
+
+Al seleccionar una herramienta, SpecterOS comprueba si su ejecutable
+está disponible.
+
+Si no se encuentra, muestra una advertencia, pero permite consultar
+igualmente su guía y acceder a una sesión Bash interactiva.
+
+### Configuración del PATH
+
+El launcher comprueba la existencia del directorio `$HOME/.local/bin`
+y lo incorpora al PATH del proceso cuando es necesario.
+
+Esta configuración:
+
+- Conserva las rutas existentes.
+- Evita introducir rutas duplicadas.
+- No modifica permanentemente la configuración del sistema.
+- No instala herramientas automáticamente.
+
+> [!NOTE]
+> El diagnóstico comprueba la disponibilidad de los ejecutables,
+> pero no verifica sus versiones, integridad ni funcionamiento.
+> La disponibilidad de las herramientas depende del entorno y de
+> la configuración de la máquina virtual.
 
 ## Descarga e instalación
 
