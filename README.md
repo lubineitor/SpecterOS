@@ -1,10 +1,14 @@
 # SpecterOS
 
+![Ubuntu 22.04 LTS](https://img.shields.io/badge/Ubuntu-22.04%20LTS-E95420?logo=ubuntu&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-Shell-4EAA25?logo=gnubash&logoColor=white)
+![OSINT](https://img.shields.io/badge/OSINT-Research-334155)
+
 > Entorno Linux basado en Ubuntu orientado a investigaciones OSINT, recopilación de información y análisis de fuentes abiertas.
 
 **SpecterOS** es un entorno virtualizado basado en **Ubuntu 22.04.5 LTS** diseñado para centralizar herramientas, recursos y utilidades utilizadas durante investigaciones de **Open Source Intelligence (OSINT)**.
 
-El proyecto combina un entorno Linux preconfigurado con herramientas OSINT, recursos web especializados y un **launcher interactivo desarrollado en Bash** que organiza y facilita el acceso a las diferentes utilidades disponibles.
+El proyecto combina un entorno Linux preconfigurado con herramientas OSINT, recursos web especializados y un **launcher interactivo desarrollado en Bash** que presenta guías rápidas y abre una sesión de terminal para utilizar las herramientas manualmente.
 
 Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centrarlo en la investigación, el análisis y el aprendizaje.
 
@@ -31,9 +35,11 @@ Su objetivo es reducir el tiempo dedicado a preparar el entorno para poder centr
 - [Tecnologías](#tecnologías)
 - [Arquitectura del proyecto](#arquitectura-del-proyecto)
 - [Estructura del repositorio](#estructura-del-repositorio)
+- [Filosofía del proyecto](#filosofía-del-proyecto)
 - [Uso responsable](#uso-responsable)
 - [Herramientas de terceros](#herramientas-de-terceros)
 - [Autor](#autor)
+- [Sobre SpecterOS](#sobre-specteros)
 
 ---
 
@@ -85,7 +91,7 @@ El launcher centraliza el acceso a las principales herramientas disponibles en e
 
 ![Launcher de SpecterOS](images/launcher.png)
 
-Actualmente permite acceder a **17 herramientas principales**:
+Actualmente ofrece **17 entradas de herramientas**, organizadas en cinco categorías:
 
 ```text
 SpecterOS
@@ -118,7 +124,7 @@ SpecterOS
     └── Metabigor
 ```
 
-El launcher no se limita a iniciar herramientas.
+Al seleccionar una entrada, el launcher muestra una guía rápida y abre una sesión interactiva de Bash. No ejecuta automáticamente los ejemplos ni verifica actualmente que la herramienta seleccionada esté instalada.
 
 Para cada utilidad proporciona información como:
 
@@ -133,7 +139,7 @@ De esta forma, SpecterOS puede utilizarse tanto como **entorno de investigación
 
 ## Herramientas incluidas
 
-SpecterOS incorpora actualmente **17 herramientas principales** accesibles desde el launcher.
+El launcher incluye guías de **17 herramientas principales**. Su disponibilidad efectiva y las opciones de cada comando dependen de la instalación y de la versión incluida en la máquina virtual.
 
 ### Dominios, subdominios e infraestructura
 
@@ -181,7 +187,7 @@ SpecterOS incorpora actualmente **17 herramientas principales** accesibles desde
 
 ![Ejemplo de herramienta ejecutándose en SpecterOS](images/ejemploHerramienta.png)
 
-> La captura debe realizarse utilizando información pública, datos ficticios, sistemas propios o entornos de laboratorio autorizados.
+> Utiliza datos ficticios, sistemas propios o entornos autorizados para reproducir los ejemplos.
 
 ---
 
@@ -309,14 +315,16 @@ El código fuente del launcher está disponible en este repositorio:
 specter.sh
 ```
 
-Para ejecutar el script desde un sistema compatible:
+Para ejecutar el script desde Linux con Bash, abre una terminal y sitúate en el directorio del repositorio. No requiere permisos de administrador para iniciar el menú:
 
 ```bash
 chmod +x specter.sh
 ./specter.sh
 ```
 
-Dentro del entorno SpecterOS, el launcher se encuentra preparado para ejecutar las herramientas instaladas en la máquina virtual.
+El script no instala las herramientas ni sus dependencias. Dentro del entorno SpecterOS, está diseñado para utilizar las herramientas preinstaladas. Fuera de la máquina virtual, tendrás que disponer de las utilidades que quieras utilizar.
+
+El launcher utiliza Tilix si hay una sesión gráfica compatible; si no está disponible, intenta usar GNOME Terminal. Sin entorno gráfico o sin estos emuladores, utiliza la terminal actual.
 
 Al iniciarlo se muestra un menú similar al siguiente:
 
@@ -368,7 +376,7 @@ Propósito
     └── Contexto de uso
 ```
 
-Esto permite consultar rápidamente cómo utilizar cada herramienta sin abandonar el entorno.
+Después de mostrar la guía, el launcher abre Bash para que introduzcas tus propios comandos. Los ejemplos se muestran como texto y no se ejecutan automáticamente. Algunas operaciones pueden requerir autorización expresa o permisos adicionales.
 
 ---
 
@@ -379,6 +387,8 @@ Esto permite consultar rápidamente cómo utilizar cada herramienta sin abandona
 La máquina virtual de SpecterOS está disponible en formato `.ova`.
 
 **[Descargar SpecterOS desde MEGA](https://mega.nz/folder/J4xkgbha#B84vNANc-gzMJ_cdFD_T0g)**
+
+El repositorio contiene el código del launcher y su documentación, no la imagen OVA. No se publica actualmente en este README una suma de comprobación de la imagen.
 
 ### 2. Importar la máquina virtual
 
@@ -401,7 +411,7 @@ Contraseña: specter
 ```
 
 > [!IMPORTANT]
-> Se recomienda cambiar la contraseña inicial si la máquina va a utilizarse fuera de un laboratorio local.
+> Inicia la máquina virtual inicialmente en un entorno aislado. Cambia la contraseña predeterminada antes de habilitar el acceso de red y revisa la configuración, los servicios y las actualizaciones de seguridad del sistema antes de utilizarlo.
 
 ---
 
@@ -473,19 +483,18 @@ SpecterOS/
 ├── README.md
 ├── specter.sh
 │
-└── docs/
-    └── images/
-        ├── escritorio.png
-        ├── launcher.png
-        ├── ejemploHerramienta.png
-        └── firefox.png
+└── images/
+    ├── escritorio.png
+    ├── launcher.png
+    ├── ejemploHerramienta.png
+    └── firefox.png
 ```
 
 ### `specter.sh`
 
 Launcher principal desarrollado en **Bash**.
 
-Centraliza las herramientas disponibles en SpecterOS y proporciona acceso a ejemplos, parámetros habituales e información rápida sobre su utilización.
+Centraliza las guías de las herramientas y abre sesiones interactivas de Bash para su ejecución manual.
 
 ### `images/`
 
@@ -523,11 +532,11 @@ Contexto
 Las herramientas incluidas o referenciadas en el proyecto deben utilizarse únicamente:
 
 - Sobre sistemas propios
-- Sobre información públicamente accesible
+- Sobre información públicamente accesible cuyo tratamiento esté permitido por la legislación y las condiciones aplicables
 - En entornos de laboratorio
 - En sistemas para los que se disponga de autorización expresa
 
-Algunas herramientas pueden realizar técnicas de reconocimiento activo.
+Algunas herramientas pueden realizar técnicas de reconocimiento activo. Que un sistema sea accesible desde Internet no implica que exista autorización para escanearlo. Utiliza sistemas propios o laboratorios expresamente autorizados para esas operaciones.
 
 El usuario es responsable de:
 
