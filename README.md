@@ -6,6 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue)](SECURITY.md)
 
+**Español** | [English](README.en.md)
+
 > Entorno Linux basado en Ubuntu orientado a investigaciones OSINT, recopilación de información y análisis de fuentes abiertas.
 
 **SpecterOS** es un entorno virtualizado basado en **Ubuntu 22.04.5 LTS** diseñado para centralizar herramientas, recursos y utilidades utilizadas durante investigaciones de **Open Source Intelligence (OSINT)**.
@@ -143,7 +145,7 @@ SpecterOS
     └── Metabigor
 ```
 
-Al seleccionar una entrada, el launcher muestra una guía rápida y abre una sesión interactiva de Bash. No ejecuta automáticamente los ejemplos ni verifica actualmente que la herramienta seleccionada esté instalada.
+Al seleccionar una entrada, el launcher comprueba si el ejecutable está disponible en el PATH, muestra una advertencia si no lo encuentra, presenta una guía rápida y abre una sesión interactiva de Bash cuando existe una terminal adecuada. No ejecuta automáticamente los ejemplos.
 
 Para cada utilidad proporciona información como:
 
@@ -399,7 +401,7 @@ Propósito
     └── Contexto de uso
 ```
 
-Después de mostrar la guía, el launcher abre Bash para que introduzcas tus propios comandos. Los ejemplos se muestran como texto y no se ejecutan automáticamente. Algunas operaciones pueden requerir autorización expresa o permisos adicionales.
+Después de mostrar la guía, el launcher abre Bash cuando existe una terminal adecuada para que introduzcas tus propios comandos. Los ejemplos se muestran como texto y no se ejecutan automáticamente. Algunas operaciones pueden requerir autorización expresa o permisos adicionales.
 
 ---
 
@@ -486,7 +488,8 @@ Al seleccionar una herramienta, SpecterOS comprueba si su ejecutable
 está disponible.
 
 Si no se encuentra, muestra una advertencia, pero permite consultar
-igualmente su guía y acceder a una sesión Bash interactiva.
+igualmente su guía y acceder a una sesión Bash interactiva cuando existe
+una terminal adecuada.
 
 ### Configuración del PATH
 
@@ -495,7 +498,7 @@ y lo incorpora al PATH del proceso cuando es necesario.
 
 Esta configuración:
 
-- Conserva las rutas existentes.
+- Conserva las rutas absolutas existentes.
 - Evita introducir rutas duplicadas.
 - No modifica permanentemente la configuración del sistema.
 - No instala herramientas automáticamente.
@@ -605,10 +608,13 @@ El objetivo es proporcionar un único entorno desde el que acceder a diferentes 
 
 ```text
 SpecterOS/
-│
+├── .gitattributes
+├── .gitignore
+├── LICENSE
 ├── README.md
+├── README.en.md
+├── SECURITY.md
 ├── specter.sh
-│
 └── images/
     ├── escritorio.png
     ├── launcher.png
