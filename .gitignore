@@ -1,0 +1,42 @@
+# Archivos temporales
+*.tmp
+*.bak
+*.swp
+*.log
+*~
+
+# Configuración de editores
+.idea/
+.vscode/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Variables de entorno y configuración local
+.env
+.env.*
+!.env.example
+
+# Máquinas virtuales
+*.ova
+*.ovf
+*.vmdk
+*.vdi
+*.vbox
+*.vbox-prev
+*.qcow2
+*.iso
+
+# Resultados locales
+/output/
+/reports/
+/results/
+/logs/
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

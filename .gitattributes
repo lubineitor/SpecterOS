@@ -1,0 +1,24 @@
+# Normalización automática de archivos de texto
+* text=auto
+
+# Scripts Bash
+*.sh text eol=lf
+
+# Documentación
+*.md text eol=lf
+
+# Archivos de configuración
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Archivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.ova binary
