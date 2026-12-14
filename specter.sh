@@ -1,8 +1,27 @@
 #!/usr/bin/env bash
+
 set -Eeuo pipefail
 IFS=$'\n\t'
 
-red="\033[1;31m"; green="\033[1;32m"; yellow="\033[1;33m"; blue="\033[1;34m"; mag="\033[1;35m"; cya="\033[1;36m"; gry="\033[1;90m"; rst="\033[0m"
+# ===== Información del proyecto =====
+
+readonly APP_NAME="SpecterOS"
+readonly APP_VERSION="1.0"
+readonly APP_AUTHOR="Rubén Teijeiro"
+
+# ===== Configuración visual =====
+
+readonly BANNER_WIDTH=100
+
+# ===== Colores ANSI =====
+
+readonly red="\033[1;31m"
+readonly yellow="\033[1;33m"
+readonly blue="\033[1;34m"
+readonly mag="\033[1;35m"
+readonly cya="\033[1;36m"
+readonly gry="\033[1;90m"
+readonly rst="\033[0m"
 
 need() {
   command -v "$1" >/dev/null 2>&1 || { printf "%b\n" "${red}[X]${rst} Falta el binario ${yellow}$1${rst}."; return 1; }
@@ -12,378 +31,415 @@ run_tilix() {
   local cmd="$1"
   local title="${2:-OSINT}"
 
-  if [ -z "${DISPLAY:-}" ]; then
-    echo "[DEBUG] Sin DISPLAY, ejecutando en TTY: $cmd"
-    bash -lc "$cmd"
-    return
-  fi
+  # Intentar utilizar una terminal gráfica.
+  if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
 
-  if command -v tilix >/dev/null 2>&1; then
-    if tilix --help 2>&1 | grep -q "session-add-right"; then
-      echo "[DEBUG] Tilix con action session-add-right"
-      tilix --action=session-add-right -t "$title" -e bash -lc "$cmd"
-      return
+    if command -v tilix >/dev/null 2>&1; then
+      if [[ -n "${TILIX_ID:-}" ]]; then
+        if tilix --action=session-add-right \
+          -t "$title" -e bash -lc "$cmd"; then
+          return 0
+        fi
+      fi
+
+      if tilix -t "$title" -e bash -lc "$cmd"; then
+        return 0
+      fi
+
+      printf '%b\n' \
+        "${yellow}[!]${rst} No se pudo iniciar Tilix." >&2
     fi
 
-    if tilix --help 2>&1 | grep -q -- "--new-tab"; then
-      echo "[DEBUG] Tilix con --new-tab"
-      tilix --new-tab -t "$title" -e bash -lc "$cmd"
-      return
+    if command -v gnome-terminal >/dev/null 2>&1; then
+      if gnome-terminal --title="$title" -- bash -lc "$cmd"; then
+        return 0
+      fi
+
+      printf '%b\n' \
+        "${yellow}[!]${rst} No se pudo iniciar GNOME Terminal." >&2
     fi
-
-    echo "[DEBUG] Tilix sin flags conocidos; abriendo nueva ventana"
-    tilix -t "$title" -e bash -lc "$cmd"
-    return
   fi
 
-  if command -v gnome-terminal >/dev/null 2>&1; then
-    echo "[DEBUG] Usando gnome-terminal"
-    gnome-terminal -- bash -lc "$cmd"
-    return
+  # Comprobar que existe una terminal interactiva.
+  if [[ ! -t 0 || ! -t 1 ]]; then
+    printf '%b\n' \
+      "${red}[X]${rst} No hay una terminal interactiva disponible." >&2
+    return 0
   fi
 
-  echo "[DEBUG] Sin Tilix ni gnome-terminal; ejecutando en TTY"
-  bash -lc "$cmd"
+  # Utilizar la terminal actual como alternativa.
+  printf '%b\n' \
+    "${yellow}[*]${rst} Utilizando la terminal actual."
+
+  if ! bash -lc "$cmd"; then
+    printf '%b\n' \
+      "${red}[X]${rst} La sesión Bash ha finalizado con errores." >&2
+  fi
+
+  return 0
 }
 
-pause(){ :; }
+clear_screen() {
+  if [[ -t 1 && -n "${TERM:-}" && "${TERM:-}" != "dumb" ]] &&
+     command -v clear >/dev/null 2>&1; then
+    clear 2>/dev/null || true
+  fi
+}
+
+print_separator() {
+  printf '%*s\n' "$BANNER_WIDTH" '' | tr ' ' '~'
+}
 
 banner() {
-  clear
-  printf '%*s\n' 100 | tr ' ' '~'
-  echo -e "${red}"
-  echo '  _____ _____  ______ _____ _______ ______ _____   ____   _____  '
-  echo ' / ____|  __ \|  ____/ ____|__   __|  ____|  __ \ / __ \ / ____| '
-  echo ' | (___| |__) | |__ | |       | |  | |__  | |__) | |  | | (___   '
-  echo ' \___ \|  ___/|  __|| |       | |  |  __| |  _  /| |  | |\___ \  '
-  echo ' ____) | |    | |___| |____   | |  | |____| | \ \| |__| |____) | '
-  echo '|_____/|_|    |______\_____|  |_|  |______|_|  \_\\____/|_____/  '                                                                    
-  echo
-  echo
-  printf '%*s\n' 100 | tr ' ' '~'
-  printf "%b\n" "${mag}[*] Script          ${rst}${gry}: SPECTER OS${rst}"
-  printf "%b\n" "${mag}[*] Autor           ${rst}${gry}: Rubén Teijeiro${rst}"
-  printf "%b\n" "${mag}[*] Versión         ${rst}${gry}: 1.0${rst}"
-  printf "%b\n\n" "${mag}[*] Última mod.     ${rst}${gry}: $(date +%Y/%m/%d)${rst}"
+  clear_screen
+  print_separator
+
+  printf '%b' "$red"
+
+  cat <<'BANNER'
+  _____ _____  ______ _____ _______ ______ _____   ____   _____
+ / ____|  __ \|  ____/ ____|__   __|  ____|  __ \ / __ \ / ____|
+ | (___| |__) | |__ | |       | |  | |__  | |__) | |  | | (___
+  \___ \|  ___/|  __|| |       | |  |  __| |  _  /| |  | |\___ \
+  ____) | |    | |___| |____   | |  | |____| | \ \| |__| |____) |
+ |_____/|_|    |______\_____|  |_|  |______|_|  \_\\____/|_____/
+BANNER
+
+  printf '%b\n\n' "$rst"
+
+  print_separator
+
+  printf '%b\n' "${mag}[*] Proyecto        ${rst}${gry}: ${APP_NAME}${rst}"
+  printf '%b\n' "${mag}[*] Autor           ${rst}${gry}: ${APP_AUTHOR}${rst}"
+  printf '%b\n\n' "${mag}[*] Versión         ${rst}${gry}: ${APP_VERSION}${rst}"
 }
 
 # ===== Lanzadores de herramientas =====
 
+show_tool_guide() {
+  local title="$1"
+  local examples="$2"
+  local description="$3"
+  local guide
+  local cmd
+
+  printf '%b\n' "${cya}${title}${rst}"
+
+  printf -v guide '%s\n' \
+    "======================================" \
+    "$title" \
+    "======================================" \
+    "" \
+    "Ejemplos:" \
+    "$examples" \
+    "" \
+    "Guía rápida:" \
+    "$description" \
+    "" \
+    "======================================" \
+    "[*] Sesión Bash interactiva iniciada." \
+    "[*] Escribe 'exit' para cerrar la sesión." \
+    "======================================" \
+    ""
+
+  printf -v cmd 'printf "%%s" %q; exec bash -i' "$guide"
+
+  run_tilix "$cmd" "$title"
+}
+
 tool_theharvester() {
-  printf "%b\n" "${cya}TheHarvester${rst}\n"
-  run_tilix 'export PATH="$HOME/.local/bin:$PATH"; \
-    echo "======================================"; \
-    echo "     TheHarvester    "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  theHarvester -d google.com -b bing,duckduckgo"; \
-    echo "  theHarvester -d facebook.com -l 200 -b google"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: recopilar correos, subdominios, IPs y empleados desde buscadores."; \
-    echo "  Opciones clave: -d dominio, -b motores, -l limite, -f salida.html, -s offset"; \
-    echo "  Cuando usar: fase de reconocimiento pasivo de un dominio objetivo."; \
-    bash -i' "TheHarvester"
+  show_tool_guide \
+    "theHarvester" \
+    $'  theHarvester --help' \
+    $'  Propósito: recopilar información sobre activos y dominios.\n  Cuándo usar: inventario de activos propios e investigaciones autorizadas.\n  Consulta la ayuda para conocer las fuentes y opciones disponibles.'
 }
 
-tool_sublist3r(){
-  printf "%b\n" "${cya}Sublist3r${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "           Sublist3r   "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  sublist3r -d google.com"; \
-    echo "  sublist3r -d yahoo.com -o subdominios.txt"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: enumerar subdominios usando multiples fuentes pasivas."; \
-    echo "  Opciones clave: -d dominio, -o archivo, -t hilos, -b motor, -v verbose"; \
-    echo "  Cuando usar: descubrimiento inicial de superficie de ataque."; \
-    bash -i' "Sublist3r"
+tool_sublist3r() {
+  show_tool_guide \
+    "Sublist3r" \
+    $'  sublist3r --help' \
+    $'  Propósito: enumerar subdominios.\n  Cuándo usar: inventario de dominios propios o autorizados.\n  Consulta la ayuda para conocer las opciones de configuración.'
 }
 
-tool_amass(){
-  printf "%b\n" "${cya}Amass${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                 Amass                "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  amass enum -passive -d example.com"; \
-    echo "  amass enum -active -d example.com -brute"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: mapeo de activos externos, subdominios y relaciones."; \
-    echo "  Modos: enum, intel, viz. Activo realiza resoluciones y pruebas adicionales."; \
-    echo "  Opciones clave: -d dominio, -passive, -active, -brute, -oA prefijo"; \
-    bash -i' "Amass"
+tool_amass() {
+  show_tool_guide \
+    "Amass" \
+    $'  amass -h' \
+    $'  Propósito: descubrimiento y mapeo de activos externos.\n  Cuándo usar: gestión de superficies de exposición autorizadas.\n  Consulta la documentación de la versión instalada.'
 }
 
-tool_sherlock(){
-  printf "%b\n" "${cya}Sherlock${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                Sherlock              "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  sherlock user"; \
-    echo "  sherlock user1 user2 --print-found"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: buscar nombres de usuario en muchas plataformas."; \
-    echo "  Opciones clave: --site, --output, --print-found, --timeout seg"; \
-    echo "  Cuando usar: OSINT de alias y huella digital de usuarios."; \
-    bash -i' "Sherlock"
+tool_sherlock() {
+  show_tool_guide \
+    "Sherlock" \
+    $'  sherlock --help' \
+    $'  Propósito: localizar perfiles públicos asociados a nombres de usuario.\n  Cuándo usar: auditorías de la propia presencia digital y estudios autorizados.\n  Respeta la privacidad de terceros.'
 }
 
-tool_instaloader(){
-  printf "%b\n" "${cya}Instaloader${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "              Instaloader             "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  instaloader profile <usuario>"; \
-    echo "  instaloader --stories --highlights <usuario>"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: descargar perfiles, publicaciones, stories y metadatos de Instagram."; \
-    echo "  Opciones clave: --login user, --stories, --highlights, --comments, --no-videos"; \
-    bash -i' "Instaloader"
+tool_instaloader() {
+  show_tool_guide \
+    "Instaloader" \
+    $'  instaloader --help' \
+    $'  Propósito: consultar y descargar contenido de Instagram al que se tenga acceso legítimo.\n  Cuándo usar: archivado de contenido propio y análisis autorizado.\n  Respeta las restricciones de acceso y las condiciones de la plataforma.'
 }
 
-tool_exiftool(){
-  printf "%b\n" "${cya}ExifTool${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                ExifTool              "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  exiftool imagen.jpg"; \
-    echo "  exiftool -all= imagen.jpg"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: leer y editar metadatos de archivos multimedia."; \
-    echo "  Opciones clave: -a mostrar duplicados, -G agrupar, -json salida JSON, -all= limpiar"; \
-    bash -i' "ExifTool"
+tool_exiftool() {
+  show_tool_guide \
+    "ExifTool" \
+    $'  exiftool imagen.jpg\n  exiftool -json imagen.jpg' \
+    $'  Propósito: leer y analizar metadatos de archivos multimedia.\n  Opciones clave: -a mostrar duplicados, -G agrupar, -json salida JSON.\n  Cuándo usar: análisis de metadatos de archivos propios o autorizados.'
 }
 
-tool_metagoofil(){
-  printf "%b\n" "${cya}Metagoofil${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "               Metagoofil             "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  metagoofil -d mit.edu -t pdf,doc,ppt -l 50 -n 100 -o resul -f resul.html"; \
-    echo "  metagoofil -d example.com -t xls,docx -l 20 -n 50 -o meta -f meta.html"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: buscar documentos publicos de un dominio y extraer metadatos."; \
-    echo "  Opciones clave: -d dominio, -t tipos, -l limites, -n descargas, -o dir, -f reporte"; \
-    bash -i' "Metagoofil"
+tool_metagoofil() {
+  show_tool_guide \
+    "Metagoofil" \
+    $'  metagoofil --help' \
+    $'  Propósito: localizar documentos públicos para su posterior análisis.\n  Cuándo usar: auditorías de exposición documental de organizaciones propias o autorizadas.\n  Las funcionalidades disponibles dependen de la versión instalada.'
 }
 
-tool_spiderfoot(){
-  printf "%b\n" "${cya}SpiderFoot${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "               SpiderFoot             "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  spiderfoot -s example.com -o osu > result.csv"; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: automatizar OSINT con cientos de módulos."; \
-    echo "  Modos: CLI o interfaz web con perfiles de escaneo."; \
-    bash -i' "SpiderFoot"
+tool_spiderfoot() {
+  show_tool_guide \
+    "SpiderFoot" \
+    $'  spiderfoot --help' \
+    $'  Propósito: automatizar procesos de recopilación y correlación de información OSINT.\n  Cuándo usar: investigaciones autorizadas e inventario de activos propios.\n  Dispone de diferentes módulos y modalidades de ejecución según la instalación.'
 }
 
-tool_nmap(){
-  printf "%b\n" "${cya}Nmap${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                 Nmap                "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  nmap example.com"; \
-    echo "  nmap -sV -T4 -A -Pn example.com"; \
-    echo "  nmap -p- -T4 192.168.0.1"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: escaneo de puertos, servicios y deteccion de SO."; \
-    echo "  Opciones clave: -sV version, -A scripts y traceroute, -Pn sin ping, -p rangos"; \
-    bash -i' "Nmap"
+tool_nmap() {
+  show_tool_guide \
+    "Nmap" \
+    $'  nmap --help\n  nmap 127.0.0.1' \
+    $'  Propósito: analizar hosts, puertos y servicios de red.\n  Cuándo usar: diagnóstico de redes propias y laboratorios autorizados.\n  Realiza reconocimiento activo únicamente sobre sistemas autorizados.'
 }
 
-tool_dnsrecon(){
-  printf "%b\n" "${cya}DNSRecon${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                DNSRecon              "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  dnsrecon -d example.com"; \
-    echo "  dnsrecon -d example.com -a -t std,srv"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: enumeracion DNS, transferencias AXFR, registros y zonas."; \
-    echo "  Opciones clave: -d dominio, -t tipos, -a todo, -D wordlist, -n servidor"; \
-    bash -i' "DNSRecon"
+tool_dnsrecon() {
+  show_tool_guide \
+    "DNSRecon" \
+    $'  dnsrecon --help' \
+    $'  Propósito: consultar y analizar información DNS.\n  Cuándo usar: auditoría de configuraciones DNS propias o autorizadas.\n  Consulta la ayuda para conocer los tipos de consulta disponibles.'
 }
 
-tool_dmitry(){
-  printf "%b\n" "${cya}Dmitry${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                 Dmitry               "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  dmitry example.com"; \
-    echo "  dmitry -winsepo example.com"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: informacion WHOIS, puertos, emails y subdominios basicos."; \
-    echo "  Opciones clave: -w whois, -i whois IP, -n netcraft, -s subdom, -e emails, -p puertos"; \
-    bash -i' "Dmitry"
+tool_dmitry() {
+  show_tool_guide \
+    "Dmitry" \
+    $'  dmitry -h' \
+    $'  Propósito: consultar información relacionada con dominios e infraestructura.\n  Cuándo usar: investigaciones de activos propios o autorizados.\n  Consulta la ayuda para conocer las funcionalidades disponibles.'
 }
 
-tool_webscrape(){
-  printf "%b\n" "${cya}WebScrape${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "               WebScrape              "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  scrape campusciberseguridad.com"; \
-    echo "  scrape https://example.com -o salida.txt"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: extraer contenido HTML y texto de sitios web."; \
-    echo "  Opciones clave: -o salida, -u user-agent, -r respetar robots, -d delay"; \
-    bash -i' "WebScrape"
+tool_webscrape() {
+  show_tool_guide \
+    "WebScrape" \
+    $'  scrape --help' \
+    $'  Propósito: extraer contenido HTML y texto de sitios web.\n  Cuándo usar: análisis de sitios propios o autorizados.\n  Respeta las condiciones de acceso y los límites de peticiones.'
 }
 
-tool_photon(){
-  printf "%b\n" "${cya}Photon${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                 Photon               "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  photon -u google.com"; \
-    echo "  photon -u example.com -o output"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: crawler OSINT que recolecta URLs, archivos, endpoints y mas."; \
-    echo "  Opciones clave: -u objetivo, -o dir, -l profundidad, -t hilos, --wayback"; \
-    bash -i' "Photon"
+tool_photon() {
+  show_tool_guide \
+    "Photon" \
+    $'  photon --help' \
+    $'  Propósito: realizar crawling y recopilar recursos web.\n  Cuándo usar: inventario de recursos de aplicaciones web propias o autorizadas.\n  Consulta la ayuda para conocer las opciones disponibles.'
 }
 
-tool_metabigor(){
-  printf "%b\n" "${cya}Metabigor${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "               Metabigor              "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  metabigor usuario"; \
-    echo "  metabigor -e example.com"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: OSINT de IP, ASN y dominios desde multiples fuentes."; \
-    echo "  Opciones clave: -e empresa o dominio, -i ip, -a asn, -oA prefijo salida"; \
-    bash -i' "Metabigor"
+tool_metabigor() {
+  show_tool_guide \
+    "Metabigor" \
+    $'  metabigor --help' \
+    $'  Propósito: consultar información relacionada con IP, ASN, dominios e infraestructura.\n  Cuándo usar: inventario de infraestructura propia y análisis autorizado de exposición externa.\n  Consulta la documentación de la versión instalada.'
 }
 
-tool_maigret(){
-  printf "%b\n" "${cya}Maigret${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                 Maigret              "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  maigret usuario"; \
-    echo "  maigret usuario -j -a -d reports"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: perfilado OSINT de usuarios en cientos de sitios."; \
-    echo "  Opciones clave: -a intenso, -j json, -d directorio, --top-sites n, --csv"; \
-    bash -i' "Maigret"
+tool_maigret() {
+  show_tool_guide \
+    "Maigret" \
+    $'  maigret --help' \
+    $'  Propósito: consultar perfiles públicos y generar informes OSINT.\n  Cuándo usar: auditorías de identidad digital autorizadas.\n  Consulta la documentación de la versión instalada.'
 }
 
-tool_holehe(){
-  printf "%b\n" "${cya}Holehe${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                 Holehe               "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  holehe example@gmail.com"; \
-    echo "  holehe -e emails.txt"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: comprobar si un email esta registrado en servicios populares."; \
-    echo "  Opciones clave: -e fichero de emails, --only sites, --no-color"; \
-    bash -i' "Holehe"
+tool_holehe() {
+  show_tool_guide \
+    "Holehe" \
+    $'  holehe --help' \
+    $'  Propósito: comprobar la exposición de cuentas de correo electrónico.\n  Cuándo usar: auditorías de privacidad sobre cuentas propias o autorizadas.\n  Respeta la privacidad y las condiciones de uso de los servicios.'
 }
 
-tool_mediainfo(){
-  printf "%b\n" "${cya}MediaInfo${rst}\n"
-  run_tilix 'echo "======================================"; \
-    echo "                MediaInfo             "; \
-    echo "======================================"; echo; \
-    echo "Ejemplos:"; \
-    echo "  mediainfo image.jpg"; \
-    echo "  mediainfo video.mp4"; echo; \
-    echo "Guia rapida:"; \
-    echo "  Proposito: mostrar codecs, resolucion, bitrates y metadatos tecnicos."; \
-    echo "  Opciones clave: --Output=JSON, --Inform=plantilla, --Full"; \
-    bash -i' "MediaInfo"
+tool_mediainfo() {
+  show_tool_guide \
+    "MediaInfo" \
+    $'  mediainfo imagen.jpg\n  mediainfo video.mp4\n  mediainfo --Output=JSON video.mp4' \
+    $'  Propósito: mostrar códecs, resolución, bitrates y metadatos técnicos.\n  Opciones clave: --Output=JSON, --Inform=plantilla, --Full.\n  Cuándo usar: análisis técnico de archivos multimedia.'
 }
 
 
 # ===== Menú =====
-menu(){
-  banner
-  printf "%b\n" "${gry}========================= Menú Principal (SpecterOS) =========================${rst}"
 
-  # ── Correos / Dominios / Subdominios
-  printf "%b\n" "${mag}» Correos / Dominios / Subdominios${rst}"
-  printf "%b\n" "  ${blue}[1]${rst} theHarvester   — Recolecta emails, dominios y hosts desde fuentes públicas"
-  printf "%b\n" "  ${blue}[2]${rst} Sublist3r      — Enumeración rápida de subdominios"
-  printf "%b\n" "  ${blue}[3]${rst} Amass          — Reconocimiento pasivo y activo de dominios"
-  printf "%b\n" "  ${blue}[4]${rst} Nmap           — Escaneo de puertos, servicios y versiones"
-  printf "%b\n" "  ${blue}[5]${rst} DNSRecon       — Recolección de información DNS"
-  printf "%b\n" "  ${blue}[6]${rst} Dmitry         — Herramienta todo-en-uno de WHOIS, emails y subdominios"
+readonly -A TOOL_NAMES=(
+  [1]="theHarvester"
+  [2]="Sublist3r"
+  [3]="Amass"
+  [4]="Nmap"
+  [5]="DNSRecon"
+  [6]="Dmitry"
+  [7]="Sherlock"
+  [8]="Maigret"
+  [9]="Holehe"
+  [10]="Instaloader"
+  [11]="WebScrape"
+  [12]="Photon"
+  [13]="SpiderFoot"
+  [14]="Metagoofil"
+  [15]="ExifTool"
+  [16]="MediaInfo"
+  [17]="Metabigor"
+)
 
-  echo
+readonly -A TOOL_DESCRIPTIONS=(
+  [1]="Recopila información sobre dominios y hosts"
+  [2]="Enumeración de subdominios"
+  [3]="Descubrimiento y mapeo de activos externos"
+  [4]="Análisis de puertos y servicios de red"
+  [5]="Recopilación de información DNS"
+  [6]="Consulta de información sobre dominios e infraestructura"
+  [7]="Consulta de perfiles públicos"
+  [8]="Análisis autorizado de presencia digital"
+  [9]="Auditoría de privacidad de cuentas de correo"
+  [10]="Archivado autorizado de contenido de Instagram"
+  [11]="Extracción de contenido de sitios web"
+  [12]="Crawling e inventario de recursos web"
+  [13]="Automatización de investigaciones OSINT"
+  [14]="Localización de documentos públicos"
+  [15]="Análisis de metadatos de archivos"
+  [16]="Análisis técnico de archivos multimedia"
+  [17]="Consulta de información sobre infraestructura"
+)
 
-  # ── Usuarios / Perfiles
-  printf "%b\n" "${mag}» Usuarios / Perfiles (OSINT de cuentas)${rst}"
-  printf "%b\n" "  ${blue}[7]${rst} Sherlock       — Busca perfiles de usuario por nickname en redes sociales"
-  printf "%b\n" "  ${blue}[8]${rst} Maigret        — Informe detallado de usuarios en múltiples plataformas"
-  printf "%b\n" "  ${blue}[9]${rst} Holehe         — Verifica si un correo está asociado a servicios conocidos"
-  printf "%b\n" "  ${blue}[10]${rst} Instaloader    — Descarga perfiles de Instagram (posts, stories, etc.)"
+readonly -A TOOL_HANDLERS=(
+  [1]="tool_theharvester"
+  [2]="tool_sublist3r"
+  [3]="tool_amass"
+  [4]="tool_nmap"
+  [5]="tool_dnsrecon"
+  [6]="tool_dmitry"
+  [7]="tool_sherlock"
+  [8]="tool_maigret"
+  [9]="tool_holehe"
+  [10]="tool_instaloader"
+  [11]="tool_webscrape"
+  [12]="tool_photon"
+  [13]="tool_spiderfoot"
+  [14]="tool_metagoofil"
+  [15]="tool_exiftool"
+  [16]="tool_mediainfo"
+  [17]="tool_metabigor"
+)
 
-  echo
+print_tool_option() {
+  local id="$1"
 
-  # ── Rastreo Web / Crawling / Automatización
-  printf "%b\n" "${mag}» Rastreo Web / Crawling / Automatización${rst}"
-  printf "%b\n" "  ${blue}[11]${rst} WebScrape      — Extrae contenido HTML y enlaces de sitios web"
-  printf "%b\n" "  ${blue}[12]${rst} Photon         — Crawler OSINT que descubre endpoints ocultos"
-  printf "%b\n" "  ${blue}[13]${rst} SpiderFoot     — Framework OSINT automatizado (interfaz web disponible)"
-
-  echo
-
-  # ── Documentos / Metadatos / Multimedia
-  printf "%b\n" "${mag}» Documentos / Metadatos / Multimedia${rst}"
-  printf "%b\n" "  ${blue}[14]${rst} Metagoofil     — Busca y descarga documentos públicos de un dominio"
-  printf "%b\n" "  ${blue}[15]${rst} ExifTool       — Analiza metadatos incrustados en archivos multimedia"
-  printf "%b\n" "  ${blue}[16]${rst} MediaInfo      — Muestra detalles técnicos de archivos de audio/video"
-
-  echo
-
-  # ── Infraestructura / IP / OSINT de Redes
-  printf "%b\n" "${mag}» Infraestructura / IP / OSINT de Redes${rst}"
-  printf "%b\n" "  ${blue}[17]${rst} Metabigor      — Consulta datos OSINT sobre IPs, dominios y rangos"
-
-  echo
-  printf "%b\n" "${blue}[0]${rst} Salir"
-  printf "\nElige una opción [0-17]: "
-  read -r op
-  case "${op}" in
-    1) tool_theharvester ;;
-    2) tool_sublist3r ;;
-    3) tool_amass ;;
-    4) tool_nmap ;;
-    5) tool_dnsrecon ;;
-    6) tool_dmitry ;;
-    7) tool_sherlock ;;
-    8) tool_maigret ;;
-    9) tool_holehe ;;
-    10) tool_instaloader ;;
-    11) tool_webscrape ;;
-    12) tool_photon ;;
-    13) tool_spiderfoot ;;
-    14) tool_metagoofil ;;
-    15) tool_exiftool ;;
-    16) tool_mediainfo ;;
-    17) tool_metabigor ;;
-    0) printf "%b\n" ; exit 0 ;;
-    *) printf "%b\n" "${red}[X]${rst} Opción no válida" ;;
-  esac
+  printf '  %b[%s]%b %-15s — %s\n' \
+    "$blue" \
+    "$id" \
+    "$rst" \
+    "${TOOL_NAMES[$id]}" \
+    "${TOOL_DESCRIPTIONS[$id]}"
 }
 
+print_category() {
+  local title="$1"
+  local id
 
-while true; do menu; done
+  shift
+
+  printf '%b\n' "${mag}» ${title}${rst}"
+
+  for id in "$@"; do
+    print_tool_option "$id"
+  done
+
+  printf '\n'
+}
+
+print_menu() {
+  banner
+
+  printf '%b\n' \
+    "${gry}========================= Menú Principal (SpecterOS) =========================${rst}"
+
+  print_category \
+    "Correos / Dominios / Subdominios" \
+    1 2 3 4 5 6
+
+  print_category \
+    "Usuarios / Perfiles (OSINT de cuentas)" \
+    7 8 9 10
+
+  print_category \
+    "Rastreo Web / Crawling / Automatización" \
+    11 12 13
+
+  print_category \
+    "Documentos / Metadatos / Multimedia" \
+    14 15 16
+
+  print_category \
+    "Infraestructura / IP / OSINT de Redes" \
+    17
+
+  printf '%b\n' "${blue}[0]${rst} Salir"
+  printf '\nElige una opción [0-%s]: ' "${#TOOL_NAMES[@]}"
+}
+
+wait_for_enter() {
+  if [[ -t 0 && -t 1 ]]; then
+    printf '\nPulsa ENTER para continuar...'
+    IFS= read -r || true
+  fi
+}
+
+dispatch_tool() {
+  local option="$1"
+  local handler
+
+  if [[ ! "$option" =~ ^[1-9][0-9]?$ ]]; then
+    printf '%b\n' \
+      "${red}[X]${rst} Opción no válida." >&2
+    return 1
+  fi
+
+  handler="${TOOL_HANDLERS[$option]:-}"
+
+  if [[ -z "$handler" ]]; then
+    printf '%b\n' \
+      "${red}[X]${rst} Opción no válida." >&2
+    return 1
+  fi
+
+  if ! declare -F "$handler" >/dev/null; then
+    printf '%b\n' \
+      "${red}[X]${rst} Función de herramienta no disponible." >&2
+    return 2
+  fi
+
+  "$handler"
+}
+
+menu() {
+  local option
+
+  print_menu
+
+  if ! IFS= read -r option; then
+    printf '\n'
+    exit 0
+  fi
+
+  if [[ "$option" == "0" ]]; then
+    printf '%b\n' \
+      "${cya}Gracias por utilizar ${APP_NAME}.${rst}"
+    exit 0
+  fi
+
+  if ! dispatch_tool "$option"; then
+    wait_for_enter
+  fi
+}
+
+while true; do
+  menu
+done
