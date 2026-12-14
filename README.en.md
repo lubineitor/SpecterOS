@@ -567,27 +567,110 @@ Network Reconnaissance
 
 ## Project architecture
 
-At a conceptual level, SpecterOS follows this approach:
+SpecterOS provides a centralized environment for accessing
+tools, resources, and applications used during OSINT investigations.
 
-```text
-                         SPECTEROS
-                             │
-             ┌───────────────┼───────────────┐
-             │               │               │
-             ▼               ▼               ▼
-          Browsers       Bash launcher   Applications
-             │               │               │
-             ▼               ▼               ▼
-        OSINT resources    CLI tools      Supporting
-         and bookmarks                     utilities
-             │               │               │
-             └───────────────┼───────────────┘
-                             │
-                             ▼
-                     OSINT investigation
+### General architecture
+
+```mermaid
+flowchart TD
+    U["User"]
+    OS["SpecterOS · Ubuntu 22.04.5 LTS"]
+
+    U --> OS
+
+    OS --> B["Web browsers"]
+    OS --> L["Bash launcher"]
+    OS --> A["Additional applications"]
+
+    B --> F["Firefox"]
+    B --> T["Tor Browser"]
+    F --> R["OSINT resources and bookmarks"]
+
+    L --> C["Catalog of 17 tools"]
+    L --> D["Dependency diagnostics"]
+    L --> S["Security controls"]
+
+    C --> G["Quick guides"]
+    G --> TE["Interactive Bash session"]
+    TE --> M["Manual tool execution"]
+
+    A --> UT["Supporting utilities"]
+
+    R --> I["OSINT investigation"]
+    M --> I
+    UT --> I
 ```
 
-The aim is to provide a single environment from which users can access the different tools and resources used during an investigation.
+### Launcher execution flow
+
+The launcher validates inputs and configures the execution
+environment before providing access to the tools.
+
+```mermaid
+flowchart TD
+    A["Start SpecterOS"] --> B["Argument validation"]
+
+    B --> C{"Valid arguments"}
+    C -->|No| ERR["Argument error · Exit code 2"]
+    C -->|Yes| D{"Execution mode"}
+
+    D -->|Help or version| INFO["Display information"]
+    INFO --> END0["Exit · Code 0"]
+
+    D -->|Menu or diagnostics| P{"Root user"}
+    P -->|Yes| END1["Execution rejected · Code 1"]
+    P -->|No| E["Configure signals and PATH"]
+
+    E --> V{"Valid PATH"}
+    V -->|No| END1
+    V -->|Yes| MODE{"Selected mode"}
+
+    MODE -->|CLI diagnostics| CHECK["Check dependencies"]
+    CHECK --> RESULT["Result · Exit code 0 or 1"]
+
+    MODE -->|Interactive| MENU["Main menu"]
+    MENU --> OPT{"Selected option"}
+
+    OPT -->|Exit or EOF| END0
+    OPT -->|Diagnostics| DEP["Check dependencies"]
+    DEP --> MENU
+
+    OPT -->|Invalid| WARN["Display warning"]
+    WARN --> MENU
+
+    OPT -->|Tool| CAT["Resolve registered function"]
+    CAT --> AV{"Executable available"}
+
+    AV -->|No| MISS["Dependency warning"]
+    AV -->|Yes| GUIDE["Prepare quick guide"]
+    MISS --> GUIDE
+
+    GUIDE --> TERM["Prepare terminal arguments"]
+    TERM --> SESSION["Open Bash session"]
+    SESSION --> MENU
+```
+
+### Launcher responsibilities
+
+| Component | Responsibility |
+|---|---|
+| `main()` | Entry point and execution mode selection. |
+| `check_privileges()` | Enforcement of the principle of least privilege. |
+| `configure_signals()` | Registration of signal handlers. |
+| `configure_path()` | Execution environment normalization. |
+| `check_dependencies()` | Tool availability diagnostics. |
+| `dispatch_tool()` | Validation and resolution of registered functions. |
+| `show_tool_guide()` | Preparation of tool guide content. |
+| `quote_terminal_args()` | Argument serialization for Tilix. |
+| `run_terminal()` | Controlled opening of terminal sessions. |
+| `menu()` | User interaction. |
+
+This separation of responsibilities improves maintainability
+and reduces code duplication.
+
+Tools are not executed automatically. Users manually enter
+commands within the interactive terminal session.
 
 ---
 

@@ -580,27 +580,111 @@ Network Reconnaissance
 
 ## Arquitectura del proyecto
 
-A nivel conceptual, SpecterOS sigue el siguiente enfoque:
+SpecterOS proporciona un entorno centralizado para acceder a
+herramientas, recursos y aplicaciones utilizados durante
+investigaciones OSINT.
 
-```text
-                    SPECTEROS
-                        │
-        ┌───────────────┼───────────────┐
-        │               │               │
-        ▼               ▼               ▼
-   Navegadores      Launcher Bash    Aplicaciones
-        │               │               │
-        ▼               ▼               ▼
- Recursos OSINT      Herramientas     Utilidades
- y marcadores           CLI           de apoyo
-        │               │               │
-        └───────────────┼───────────────┘
-                        │
-                        ▼
-              Investigación OSINT
+### Arquitectura general
+
+```mermaid
+flowchart TD
+    U["Usuario"]
+    OS["SpecterOS · Ubuntu 22.04.5 LTS"]
+
+    U --> OS
+
+    OS --> B["Navegadores"]
+    OS --> L["Launcher Bash"]
+    OS --> A["Aplicaciones adicionales"]
+
+    B --> F["Firefox"]
+    B --> T["Tor Browser"]
+    F --> R["Recursos y marcadores OSINT"]
+
+    L --> C["Catálogo de 17 herramientas"]
+    L --> D["Diagnóstico de dependencias"]
+    L --> S["Controles de seguridad"]
+
+    C --> G["Guías rápidas"]
+    G --> TE["Sesión Bash interactiva"]
+    TE --> M["Ejecución manual de herramientas"]
+
+    A --> UT["Utilidades de apoyo"]
+
+    R --> I["Investigación OSINT"]
+    M --> I
+    UT --> I
 ```
 
-El objetivo es proporcionar un único entorno desde el que acceder a diferentes herramientas y recursos utilizados durante una investigación.
+### Flujo de ejecución del launcher
+
+El launcher valida las entradas y configura el entorno antes
+de permitir el acceso a las herramientas.
+
+```mermaid
+flowchart TD
+    A["Inicio de SpecterOS"] --> B["Validación de argumentos"]
+
+    B --> C{"Argumentos válidos"}
+    C -->|No| ERR["Error de argumentos · Código 2"]
+    C -->|Sí| D{"Modo de ejecución"}
+
+    D -->|Ayuda o versión| INFO["Mostrar información"]
+    INFO --> END0["Finalización · Código 0"]
+
+    D -->|Menú o diagnóstico| P{"Usuario root"}
+    P -->|Sí| END1["Ejecución rechazada · Código 1"]
+    P -->|No| E["Configurar señales y PATH"]
+
+    E --> V{"PATH válido"}
+    V -->|No| END1
+    V -->|Sí| MODE{"Modo seleccionado"}
+
+    MODE -->|Diagnóstico CLI| CHECK["Comprobar dependencias"]
+    CHECK --> RESULT["Resultado · Código 0 o 1"]
+
+    MODE -->|Interactivo| MENU["Menú principal"]
+    MENU --> OPT{"Opción seleccionada"}
+
+    OPT -->|Salir o EOF| END0
+    OPT -->|Diagnóstico| DEP["Comprobar dependencias"]
+    DEP --> MENU
+
+    OPT -->|No válida| WARN["Mostrar advertencia"]
+    WARN --> MENU
+
+    OPT -->|Herramienta| CAT["Resolver función registrada"]
+    CAT --> AV{"Ejecutable disponible"}
+
+    AV -->|No| MISS["Advertencia de dependencia"]
+    AV -->|Sí| GUIDE["Preparar guía rápida"]
+    MISS --> GUIDE
+
+    GUIDE --> TERM["Preparar argumentos de terminal"]
+    TERM --> SESSION["Abrir sesión Bash"]
+    SESSION --> MENU
+```
+
+### Responsabilidades del launcher
+
+| Componente | Responsabilidad |
+|---|---|
+| `main()` | Punto de entrada y selección del modo de ejecución. |
+| `check_privileges()` | Aplicación del principio de mínimo privilegio. |
+| `configure_signals()` | Registro de manejadores de señales. |
+| `configure_path()` | Normalización del entorno de ejecución. |
+| `check_dependencies()` | Diagnóstico de disponibilidad de herramientas. |
+| `dispatch_tool()` | Validación y resolución de funciones registradas. |
+| `show_tool_guide()` | Preparación del contenido de las guías. |
+| `quote_terminal_args()` | Serialización de argumentos para Tilix. |
+| `run_terminal()` | Apertura controlada de sesiones de terminal. |
+| `menu()` | Interacción con el usuario. |
+
+Esta separación de responsabilidades facilita el mantenimiento
+del launcher y reduce la duplicación de código.
+
+Las herramientas no se ejecutan automáticamente. El usuario
+introduce manualmente los comandos desde la sesión interactiva.
 
 ---
 
